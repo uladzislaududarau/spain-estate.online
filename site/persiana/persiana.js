@@ -178,7 +178,7 @@ function openLead(trigger) {
   if (kind === 'all') {
     dialog.querySelector('#lead-kind').textContent = 'Все объекты';
     dialog.querySelector('#lead-title').textContent = 'Получить доступ ко всем объектам';
-    dialog.querySelector('#lead-what').textContent = 'Вышлем вам все топовые предложения в WhatsApp или Telegram.';
+    dialog.querySelector('#lead-what').textContent = 'Получите все топовые предложения с актуальными ценами, планировками и условиями.';
     thumb.hidden = true;
   } else {
     const frame = Number(bandOf(slug).querySelector('.band-media').dataset.frame) || 0;

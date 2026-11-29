@@ -66,7 +66,7 @@ function allBand(active) {
   <div class="band-spine" aria-hidden="true"><span class="spine-no">+</span><span class="spine-name">Все объекты</span><span class="spine-price"></span></div>
   <div class="band-open">
     <${isActive ? 'h1' : 'h2'} class="open-title" tabindex="-1">Все объекты</${isActive ? 'h1' : 'h2'}>
-    <p class="all-text">Вышлем вам все топовые предложения в WhatsApp или Telegram.</p>
+    <p class="all-text">Получите все топовые предложения с актуальными ценами, планировками и условиями.</p>
     <div class="open-actions"><button type="button" class="btn-bone" data-lead data-kind="all">Получить доступ ко всем объектам</button></div>
   </div>
 </article>`;
