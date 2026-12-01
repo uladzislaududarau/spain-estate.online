@@ -2,6 +2,7 @@
 // На локальном превью рекламные библиотеки не загружаются: loadTag срабатывает только на боевом домене.
 import { CONSENT_VERSION, readPreferences, createAdsConsent } from '/shared/lib/ads-consent-state.mjs';
 import { createLinkedInConsent } from '/shared/lib/linkedin-insight.mjs';
+import { createOpenAIAdsConsent } from '/assets/openai-ads-pixel.mjs';
 import { isThankYouPath, receiptFromSession } from '/shared/lib/lead-receipt.mjs';
 
 const storageKey = 'spain-property-cookie-consent';
@@ -24,10 +25,12 @@ const loadTag = src => {
 };
 const updateAds = createAdsConsent(window.gtag, loadTag);
 const updateLinkedIn = createLinkedInConsent(window, loadTag);
+const updateOpenAIAds = createOpenAIAdsConsent(window, loadTag);
 // Прямое открытие /thank-you без подтверждённой заявки не запускает рекламные теги.
 const apply = p => {
   if (isThankYouPath(location.pathname) && !receiptFromSession()) return;
   updateAds(p); updateLinkedIn(p);
+  if (PRODUCTION) updateOpenAIAds(p);
 };
 
 let preferences;

@@ -1,8 +1,10 @@
 import { isThankYouPath, receiptFromSession } from './lead-receipt.mjs';
 import { CONSENT_VERSION, readPreferences, createAdsConsent } from './ads-consent-state.mjs';
 import { createLinkedInConsent } from './linkedin-insight.mjs';
+import { createOpenAIAdsConsent } from './openai-ads-pixel.mjs';
 
 const storageKey = 'spain-property-cookie-consent';
+const production = /(^|\.)spain-estate\.online$/.test(location.hostname);
 const english = document.documentElement.lang === 'en';
 const text = english ? {
   title: 'Cookies', description: 'Cookies — to run this site and for advertising.',
@@ -24,11 +26,13 @@ const loadTag = src => {
 };
 const updateConsent = createAdsConsent(window.gtag, loadTag);
 const updateLinkedInConsent = createLinkedInConsent(window, loadTag);
+const updateOpenAIAdsConsent = createOpenAIAdsConsent(window, loadTag);
 // Прямое открытие страницы без подтверждения не запускает рекламный тег.
 const apply = preferences => {
   if (isThankYouPath(location.pathname) && !receiptFromSession()) return;
   updateConsent(preferences);
   updateLinkedInConsent(preferences);
+  if (production) updateOpenAIAdsConsent(preferences);
 };
 let preferences;
 try { preferences = readPreferences(localStorage.getItem(storageKey)); } catch {}

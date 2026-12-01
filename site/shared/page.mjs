@@ -10,6 +10,7 @@ export function page({ title, description, path, og, css, js, body, theme, fonts
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="modulepreload" href="/assets/openai-ads-pixel.mjs">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="${indexable ? 'index, follow, max-image-preview:large' : 'noindex, nofollow'}">
