@@ -60,7 +60,8 @@ panel.innerHTML = `
 // вкладки: переход на другую страницу (в том числе /thank-you) не запускает его заново.
 const DELAY = 10000;
 const arrivedKey = 'spfs-cookie-arrived';
-let arrived = Date.now();
+// Отсчёт от момента открытия страницы, а не от загрузки этого скрипта.
+let arrived = Math.round(performance.timeOrigin || Date.now());
 try {
   arrived = Number(sessionStorage.getItem(arrivedKey)) || arrived;
   sessionStorage.setItem(arrivedKey, String(arrived));
