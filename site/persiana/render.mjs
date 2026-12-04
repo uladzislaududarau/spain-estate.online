@@ -51,7 +51,7 @@ function band(p, active) {
     </div>
   </div>
   <div class="band-frames" ${p.images.length < 2 ? 'hidden' : ''}>
-    <p class="frame-cap"><span class="frame-viz">Визуализация</span> <span class="frame-text">${esc(first.caption)}${first.note ? ` · ${esc(first.note)}` : ''}</span></p>
+    <p class="frame-cap"><span class="frame-text">${esc(first.caption)}${first.note ? ` · ${esc(first.note)}` : ''}</span></p>
     <div class="frame-nav">
       <button type="button" class="frame-btn" data-step="-1" aria-label="Предыдущее изображение">←</button>
       <span class="frame-count"><b>01</b>/${pad(p.images.length)}</span>
@@ -89,7 +89,7 @@ function detail(p, active) {
   </div>
   <dl class="d-specs">${specs.map(([v, l]) => `<div${String(v).length > 7 ? ' class="is-long"' : ''}><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
   <div class="d-strip" tabindex="0" aria-label="Все изображения ${esc(p.name)}">
-    ${p.images.map(i => `<figure class="${i.tall ? 'is-tall' : ''}">${img(i, { sizes: '(min-width: 900px) 60vw, 88vw' })}<figcaption><span>Визуализация</span> ${esc(i.caption)}${i.note ? ` · <strong>${esc(i.note)}</strong>` : ''}</figcaption></figure>`).join('')}
+    ${p.images.map(i => `<figure class="${i.tall ? 'is-tall' : ''}">${img(i, { sizes: '(min-width: 900px) 60vw, 88vw' })}<figcaption>${esc(i.caption)}${i.note ? ` · <strong>${esc(i.note)}</strong>` : ''}</figcaption></figure>`).join('')}
   </div>
   <div class="d-cols">
     <ul class="d-high">${p.highlights.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
