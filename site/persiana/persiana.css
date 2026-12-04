@@ -48,8 +48,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .band::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(17,18,15,.28) 0%, rgba(17,18,15,0) 30%, rgba(17,18,15,.15) 55%, rgba(17,18,15,.86) 100%); transition: background-color .6s; }
 .band:not([data-active])::after { background-color: rgba(17,18,15,.42); }
 @media (hover: hover) and (pointer: fine) {
-  .band:not([data-active]):hover { flex-grow: 1.7; }
-  .band:not([data-active]):hover::after { background-color: rgba(17,18,15,.12); }
+  .shutters:not(.is-moving) .band:not([data-active]):hover { flex-grow: 1.7; }
+  .shutters:not(.is-moving) .band:not([data-active]):hover::after { background-color: rgba(17,18,15,.12); }
 }
 /* Вход: ставни опускаются из короба */
 @media (prefers-reduced-motion: no-preference) {
@@ -192,7 +192,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .drawer-x:focus, .drawer-x:focus-visible, .drawer-title:focus { outline: none; }
 .drawer-thumb { margin: 0 -32px 24px; height: 180px; background: var(--blue) center / cover no-repeat; }
 .drawer-kind { margin: 0; font: 500 12px/1 var(--text); letter-spacing: .12em; text-transform: uppercase; color: var(--bone-2); }
-.drawer-title { margin: 8px 0 0; padding-right: 52px; font: 700 48px/.9 var(--display); text-transform: uppercase; }
+.drawer-title { margin: 0; padding-right: 52px; font: 700 48px/.9 var(--display); text-transform: uppercase; }
 .drawer-what { margin: 12px 0 0; color: var(--bone-2); font-size: 15px; }
 .lf { flex: 1; margin-top: 24px; display: flex; flex-direction: column; gap: 4px; }
 /* Кнопка прижата к низу окна и видна всегда */
@@ -254,7 +254,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .box-all { padding: 14px 8px; font-size: 13px; }
   .dock { display: none; }
   .shutters { flex-direction: column; height: calc(100svh - var(--box)); min-height: 600px; }
-  .band { flex: 0 0 52px; border-right: 0; border-bottom: 1px solid rgba(0,0,0,.55); transition: flex .8s var(--ease); }
+  .band { flex: 0 0 62px; border-right: 0; border-bottom: 1px solid rgba(0,0,0,.55); transition: flex .8s var(--ease); }
   .band[data-active] { flex: 1 1 auto; }
   @media (prefers-reduced-motion: no-preference) {
     @keyframes roll { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -321,7 +321,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .drawer-title { font-size: 40px; }
 }
 @media (max-width: 899px) and (max-height: 700px) {
-  .band { flex-basis: 46px; }
+  .band { flex-basis: 55px; }
   .open-specs { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

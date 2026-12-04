@@ -177,7 +177,6 @@ ${mbar(p)}
   <div class="drawer-in">
     <button type="button" class="drawer-x" data-close aria-label="Закрыть"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
     <div class="drawer-thumb" aria-hidden="true"></div>
-    <p class="drawer-kind" id="lead-kind">Презентация</p>
     <h2 class="drawer-title" id="lead-title" tabindex="-1" autofocus>—</h2>
     <p class="drawer-what" id="lead-what"></p>
     <form class="lf" id="lead-form" novalidate>

@@ -11,6 +11,8 @@ const pad = n => String(n).padStart(2, '0');
 let active = data.active;
 let lastPrice = props.get(active)?.price || 0;
 
+const shutters = document.querySelector('.shutters');
+let movingTimer = 0;
 const bandOf = slug => bands.find(b => b.dataset.slug === slug);
 
 // Живая цена: при смене объекта сумма докручивается до новой.
@@ -50,6 +52,9 @@ function activate(slug, { push = true, focus = true } = {}) {
   document.querySelector('.mbar-btn').textContent = p ? 'Презентация' : 'Получить доступ';
   document.title = p ? p.title : 'Все объекты | Spain Property for Sale';
   active = slug;
+  shutters.classList.add('is-moving');
+  clearTimeout(movingTimer);
+  movingTimer = setTimeout(() => shutters.classList.remove('is-moving'), 950);
   if (push) history.pushState({ slug }, '', `/${slug}`);
   if (focus) setTimeout(() => next.querySelector('.open-title')?.focus({ preventScroll: true }), 450);
   // На телефоне показываем раскрытую ламель целиком.
@@ -70,6 +75,7 @@ addEventListener('popstate', () => {
 });
 
 // Смена кадра «ламелями» жалюзи.
+const frameJobs = new WeakMap();
 function showFrame(band, index) {
   const p = props.get(band.dataset.slug);
   if (!p) return;
@@ -84,8 +90,15 @@ function showFrame(band, index) {
   const apply = () => {
     base.srcset = image.srcset; base.src = image.src; base.alt = image.alt; base.style.objectPosition = image.pos;
   };
+  // Предыдущая смена кадра: если уже проявлялась — фиксируем её кадр, отложенную подмену отменяем.
+  const prev = frameJobs.get(band);
+  if (prev) {
+    clearTimeout(prev.timer); clearTimeout(prev.cleanup);
+    if (prev.started) prev.apply();
+    prev.slats.remove();
+    frameJobs.delete(band);
+  }
   if (reduce.matches) return apply();
-  media.querySelector('.slats')?.remove();
   const slats = document.createElement('div');
   slats.className = 'slats';
   const count = 7, h = media.clientHeight;
@@ -101,9 +114,16 @@ function showFrame(band, index) {
   }
   const preload = new Image();
   preload.srcset = image.srcset; preload.sizes = innerWidth < 900 ? '220vw' : '72vw'; preload.src = image.src;
+  const job = { apply, slats, started: false, timer: 0, cleanup: 0 };
+  frameJobs.set(band, job);
   (preload.decode ? preload.decode() : Promise.resolve()).catch(() => {}).then(() => {
+    if (frameJobs.get(band) !== job) return; // уже запрошен другой кадр
+    job.started = true;
     media.append(slats);
-    setTimeout(() => { apply(); setTimeout(() => slats.remove(), 60); }, 55 * count + 640);
+    job.timer = setTimeout(() => {
+      apply();
+      job.cleanup = setTimeout(() => { slats.remove(); if (frameJobs.get(band) === job) frameJobs.delete(band); }, 60);
+    }, 55 * count + 640);
   });
 }
 
@@ -178,7 +198,6 @@ function openLead(trigger) {
   const p = props.get(slug);
   const thumb = dialog.querySelector('.drawer-thumb');
   if (kind === 'all') {
-    dialog.querySelector('#lead-kind').textContent = 'Все объекты';
     dialog.querySelector('#lead-title').textContent = 'Получить доступ ко всем объектам';
     dialog.querySelector('#lead-what').textContent = 'Получите все топовые предложения с актуальными ценами, планировками и условиями.';
     // Шапка «Все объекты» — размытая стена карточек (site/tools/make-all-objects-wall.py).
@@ -189,7 +208,6 @@ function openLead(trigger) {
     submitIcon.hidden = true;
   } else {
     const frame = Number(bandOf(slug).querySelector('.band-media').dataset.frame) || 0;
-    dialog.querySelector('#lead-kind').textContent = `Презентация · ${p.priceLabel}`;
     dialog.querySelector('#lead-title').textContent = p.name;
     dialog.querySelector('#lead-what').textContent = `${p.presentation}.`;
     thumb.hidden = false;

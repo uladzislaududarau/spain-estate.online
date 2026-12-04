@@ -51,7 +51,7 @@ export function mountLead(form, { context, onSuccess, onReset, policyVersion } =
     input: phone, lang: 'ru', state: phoneState,
     text: {
       country: 'Код страны', nationalPlaceholder: 'Номер WhatsApp',
-      phoneHint: 'Можно вставить номер с кодом страны, например +44',
+      phoneHint: 'Выберите код страны и укажите номер',
       invalidCountryPhone: 'Проверьте код страны и номер',
       countryLoadError: 'Введите номер с кодом страны'
     },
