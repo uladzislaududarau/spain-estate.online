@@ -56,9 +56,24 @@ panel.innerHTML = `
       <button type="button" class="cookie-gear" aria-expanded="false" aria-controls="cookie-details">${text.settings}</button>
     </div>
   </div>`;
-panel.hidden = Boolean(preferences);
+// Окошко появляется через 10 секунд после входа на сайт. Отсчёт общий для всех страниц
+// вкладки: переход на другую страницу (в том числе /thank-you) не запускает его заново.
+const DELAY = 10000;
+const arrivedKey = 'spfs-cookie-arrived';
+let arrived = Date.now();
+try {
+  arrived = Number(sessionStorage.getItem(arrivedKey)) || arrived;
+  sessionStorage.setItem(arrivedKey, String(arrived));
+} catch {}
+panel.hidden = true;
 document.body.append(panel);
-document.documentElement.classList.toggle('has-cookie', !panel.hidden);
+if (!preferences) {
+  setTimeout(() => {
+    if (preferences || !panel.hidden) return;
+    panel.hidden = false;
+    document.documentElement.classList.add('has-cookie');
+  }, Math.max(0, arrived + DELAY - Date.now()));
+}
 
 const details = panel.querySelector('.cookie-details');
 const gear = panel.querySelector('.cookie-gear');
