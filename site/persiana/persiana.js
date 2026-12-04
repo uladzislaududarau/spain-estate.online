@@ -181,7 +181,10 @@ function openLead(trigger) {
     dialog.querySelector('#lead-kind').textContent = 'Все объекты';
     dialog.querySelector('#lead-title').textContent = 'Получить доступ ко всем объектам';
     dialog.querySelector('#lead-what').textContent = 'Получите все топовые предложения с актуальными ценами, планировками и условиями.';
-    thumb.hidden = true;
+    // Шапка «Все объекты» — размытая стена карточек (site/tools/make-all-objects-wall.py).
+    thumb.hidden = false;
+    thumb.style.backgroundImage = 'image-set(url(/shared/media/all-objects/wall-600.webp) 1x, url(/shared/media/all-objects/wall-1200.webp) 2x)';
+    thumb.style.backgroundPosition = '50% 50%';
     submitLabel.textContent = 'Получить доступ';
     submitIcon.hidden = true;
   } else {
@@ -192,7 +195,7 @@ function openLead(trigger) {
     thumb.hidden = false;
     submitLabel.textContent = 'Получить презентацию';
     submitIcon.hidden = false;
-    thumb.style.backgroundImage = `url(${p.images[frame].small})`;
+    thumb.style.backgroundImage = `image-set(url(${p.images[frame].src}) 1x, url(${p.images[frame].large}) 2x)`;
     thumb.style.backgroundPosition = p.images[frame].pos;
   }
   opener = trigger;
