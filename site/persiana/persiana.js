@@ -168,6 +168,8 @@ const lead = mountLead(form, {
     form.hidden = true; done.hidden = false; done.querySelector('h3').focus();
   }
 });
+const submitLabel = form.querySelector('.lf-submit-label');
+const submitIcon = form.querySelector('.lf-icon');
 function openLead(trigger) {
   const kind = trigger.dataset.kind === 'all' || (trigger.hasAttribute('data-dock') && active === 'catalog') ? 'all' : 'property';
   const slug = trigger.dataset.slug || active;
@@ -180,12 +182,16 @@ function openLead(trigger) {
     dialog.querySelector('#lead-title').textContent = 'Получить доступ ко всем объектам';
     dialog.querySelector('#lead-what').textContent = 'Получите все топовые предложения с актуальными ценами, планировками и условиями.';
     thumb.hidden = true;
+    submitLabel.textContent = 'Получить доступ';
+    submitIcon.hidden = true;
   } else {
     const frame = Number(bandOf(slug).querySelector('.band-media').dataset.frame) || 0;
     dialog.querySelector('#lead-kind').textContent = `Презентация · ${p.priceLabel}`;
     dialog.querySelector('#lead-title').textContent = p.name;
     dialog.querySelector('#lead-what').textContent = `${p.presentation}.`;
     thumb.hidden = false;
+    submitLabel.textContent = 'Получить презентацию';
+    submitIcon.hidden = false;
     thumb.style.backgroundImage = `url(${p.images[frame].small})`;
     thumb.style.backgroundPosition = p.images[frame].pos;
   }

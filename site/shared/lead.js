@@ -35,7 +35,6 @@ export function mountLead(form, { context, onSuccess, onReset, policyVersion } =
   const $ = sel => form.querySelector(sel);
   const err = key => form.querySelector(`[data-error="${key}"]`);
   const submit = $('[type=submit]');
-  const submitLabel = submit.textContent;
   const phone = $('input[name=phone]');
   const telegram = $('input[name=telegram]');
   const name = $('input[name=name]');
@@ -83,7 +82,10 @@ export function mountLead(form, { context, onSuccess, onReset, policyVersion } =
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy) return;
-    busy = true; submit.disabled = true; submit.textContent = 'Отправляем…';
+    busy = true; submit.disabled = true; submit.setAttribute('aria-busy', 'true');
+    const label = submit.querySelector('.lf-submit-label') || submit;
+    const labelText = label.textContent;
+    label.textContent = 'Отправляем…';
     setError(null, 'form', '');
     try {
       const isTg = channel() === 'telegram';
@@ -126,7 +128,7 @@ export function mountLead(form, { context, onSuccess, onReset, policyVersion } =
     } catch {
       setError(null, 'form', 'Не получилось отправить. Данные сохранены в форме — попробуйте ещё раз.');
     } finally {
-      busy = false; submit.disabled = false; submit.textContent = submitLabel;
+      busy = false; submit.disabled = false; submit.removeAttribute('aria-busy'); label.textContent = labelText;
     }
   });
 
