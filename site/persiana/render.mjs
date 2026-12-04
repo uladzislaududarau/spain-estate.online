@@ -7,7 +7,7 @@ const CSS = '/persiana/persiana.css';
 const THEME = '#11120f';
 const pad = n => String(n).padStart(2, '0');
 
-// Значок документа на кнопке «Получить презентацию» (как на кнопке квиза «Получить PDF»).
+// Значок документа на кнопке «Получить презентацию».
 const DOC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
 
 // Арка из логотипа — общий мотив ставни «Все объекты».
@@ -176,19 +176,13 @@ ${mbar(p)}
 <dialog class="drawer" id="lead" aria-labelledby="lead-title">
   <div class="drawer-in">
     <button type="button" class="drawer-x" data-close aria-label="Закрыть"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
-    <div class="drawer-head">
-      <div class="drawer-thumb" aria-hidden="true"></div>
-      <div class="drawer-headtext">
-        <p class="drawer-kind" id="lead-kind">Презентация</p>
-        <h2 class="drawer-title" id="lead-title">—</h2>
-      </div>
-    </div>
+    <div class="drawer-thumb" aria-hidden="true"></div>
+    <p class="drawer-kind" id="lead-kind">Презентация</p>
+    <h2 class="drawer-title" id="lead-title" tabindex="-1" autofocus>—</h2>
     <p class="drawer-what" id="lead-what"></p>
     <form class="lf" id="lead-form" novalidate>
-      <div class="lf-body">${LEAD_FIELDS}</div>
-      <div class="lf-foot">
-        <button type="submit" class="btn-blue lf-submit"><span class="lf-icon" aria-hidden="true">${DOC_ICON}</span><span class="lf-submit-label">Получить презентацию</span></button>
-      </div>
+      ${LEAD_FIELDS}
+      <div class="lf-foot"><button type="submit" class="btn-blue lf-submit"><span class="lf-icon" aria-hidden="true">${DOC_ICON}</span><span class="lf-submit-label">Получить презентацию</span></button></div>
     </form>
     <div class="drawer-done" id="lead-done" hidden>
       <h3 tabindex="-1">Заявка принята</h3>
