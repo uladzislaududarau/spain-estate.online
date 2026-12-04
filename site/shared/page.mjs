@@ -1,7 +1,10 @@
 import { BRAND, esc } from './data.mjs';
 
 // origin задан только для production-сборки: тогда страницы индексируются и получают абсолютные ссылки.
-export function page({ title, description, path, og, css, js, body, theme, fonts = [], data, origin = '', index = true }) {
+// Два файла шрифтов на любой странице: предзагружаются, чтобы текст сразу был нужным шрифтом.
+const FONTS = ['sofia-sans-extra-condensed-ru-lat.woff2', 'golos-text-ru-lat.woff2'];
+
+export function page({ title, description, path, og, css, js, body, theme, fonts = FONTS, data, origin = '', index = true }) {
   const indexable = Boolean(origin) && index;
   const url = origin ? `${origin}${path}` : path;
   const image = og && origin ? `${origin}${og}` : og;

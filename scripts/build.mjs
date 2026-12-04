@@ -70,6 +70,8 @@ for (const tier of ['mobile', 'desktop']) {
   const { size } = await stat(path.join(output, clip));
   clipHeaders.push(`/${clip}\n  X-Cinema-Length: ${size}`);
 }
-await emit('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n${origin ? '' : '  X-Robots-Tag: noindex, nofollow\n'}${clipHeaders.join('\n')}\n`);
+// Фото, стена объектов и шрифты витрины не меняются под тем же именем: кэш на год без перепроверки.
+const immutable = ['/shared/img/*', '/shared/media/*', '/shared/fonts/*'].map(p => `${p}\n  Cache-Control: public, max-age=31536000, immutable`).join('\n');
+await emit('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n${origin ? '' : '  X-Robots-Tag: noindex, nofollow\n'}${clipHeaders.join('\n')}\n${immutable}\n`);
 console.log(`Сборка dist готова: ${copied.size} связанных ресурсов. ${origin ? `Домен: ${origin}` : 'Предпросмотр без индексации.'}`);
 console.log('Для Cloudflare используется cloudflare/worker.mjs. Приём заявок включается после настройки D1 и секретов уведомлений.');

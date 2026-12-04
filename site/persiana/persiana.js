@@ -13,6 +13,23 @@ let lastPrice = props.get(active)?.price || 0;
 
 const shutters = document.querySelector('.shutters');
 let movingTimer = 0;
+// Поддержка AVIF (для кадров, которые создаются скриптом; в разметке выбирает сам браузер через <picture>).
+let AVIF = false;
+{ const t = new Image(); t.onload = () => { AVIF = t.width > 0; }; t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAFwAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAH21kYXQSAAoFGAAGBCAyDBgACiiihAAAsBNL2A=='; }
+const SIZES = '(min-width: 900px) 72vw, 190vw';
+function setPicture(img, image) {
+  const source = img.parentElement?.tagName === 'PICTURE' ? img.parentElement.querySelector('source[type="image/avif"]') : null;
+  if (source) { source.sizes = SIZES; source.srcset = image.avif; }
+  img.sizes = SIZES; img.srcset = image.srcset; img.src = image.src;
+}
+// Свёрнутая ставня держит лёгкую версию 960px; полная подставляется при наведении и раскрытии.
+function upgrade(band) {
+  const p = props.get(band.dataset.slug);
+  if (!p || band.dataset.full) return;
+  band.dataset.full = '1';
+  const media = band.querySelector('.band-media');
+  setPicture(media.querySelector('.band-img'), p.images[Number(media.dataset.frame) || 0]);
+}
 const bandOf = slug => bands.find(b => b.dataset.slug === slug);
 
 // Живая цена: при смене объекта сумма докручивается до новой.
@@ -31,6 +48,7 @@ function activate(slug, { push = true, focus = true } = {}) {
   if (slug === active) return;
   const next = bandOf(slug);
   if (!next) return;
+  upgrade(next);
   bands.forEach(b => {
     const on = b === next;
     b.toggleAttribute('data-active', on);
@@ -75,7 +93,17 @@ addEventListener('popstate', () => {
 });
 
 // Смена кадра «ламелями» жалюзи.
+// Лента фото под первым экраном загружается, когда до неё остаётся ~полэкрана.
+const deferredImages = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (!entry.isIntersecting) return;
+  const img = entry.target;
+  deferredImages.unobserve(img);
+  img.parentElement.querySelectorAll('[data-srcset]').forEach(n => { n.srcset = n.dataset.srcset; n.removeAttribute('data-srcset'); });
+  img.src = img.dataset.src; img.removeAttribute('data-src');
+}), { rootMargin: '0px 0px 50% 0px' });
+document.querySelectorAll('img[data-src]').forEach(img => deferredImages.observe(img));
 const frameJobs = new WeakMap();
+bandOf(active) && (bandOf(active).dataset.full = '1');
 function showFrame(band, index) {
   const p = props.get(band.dataset.slug);
   if (!p) return;
@@ -88,7 +116,7 @@ function showFrame(band, index) {
   band.querySelector('.frame-count').innerHTML = `<b>${pad(i + 1)}</b>/${pad(n)}`;
   band.querySelector('.frame-text').textContent = image.caption + (image.note ? ` · ${image.note}` : '');
   const apply = () => {
-    base.srcset = image.srcset; base.src = image.src; base.alt = image.alt; base.style.objectPosition = image.pos;
+    setPicture(base, image); base.alt = image.alt; base.style.objectPosition = image.pos;
   };
   // Предыдущая смена кадра: если уже проявлялась — фиксируем её кадр, отложенную подмену отменяем.
   const prev = frameJobs.get(band);
@@ -107,13 +135,13 @@ function showFrame(band, index) {
     slat.className = 'slat';
     slat.style.cssText = `top:${(k * 100) / count}%;height:${100 / count + .2}%;animation-delay:${k * 55}ms`;
     const im = new Image();
-    im.srcset = image.srcset; im.sizes = innerWidth < 900 ? '220vw' : '72vw'; im.src = image.src; im.alt = '';
+    im.sizes = SIZES; im.srcset = AVIF ? image.avif : image.srcset; im.src = image.src; im.alt = '';
     im.style.cssText = `top:${-(k * h) / count}px;height:${h}px;object-position:${image.pos}`;
     slat.append(im);
     slats.append(slat);
   }
   const preload = new Image();
-  preload.srcset = image.srcset; preload.sizes = innerWidth < 900 ? '220vw' : '72vw'; preload.src = image.src;
+  preload.sizes = SIZES; preload.srcset = AVIF ? image.avif : image.srcset; preload.src = image.src;
   const job = { apply, slats, started: false, timer: 0, cleanup: 0 };
   frameJobs.set(band, job);
   (preload.decode ? preload.decode() : Promise.resolve()).catch(() => {}).then(() => {
@@ -128,6 +156,8 @@ function showFrame(band, index) {
 }
 
 bands.forEach(band => {
+  band.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') upgrade(band); });
+  band.addEventListener('touchstart', () => upgrade(band), { passive: true });
   band.querySelectorAll('[data-step]').forEach(btn => btn.addEventListener('click', () => {
     showFrame(band, Number(band.querySelector('.band-media').dataset.frame) + Number(btn.dataset.step));
   }));
@@ -178,7 +208,9 @@ const form = document.getElementById('lead-form');
 const done = document.getElementById('lead-done');
 let ctx = { kind: 'property', slug: active };
 let opener = null;
-const lead = mountLead(form, {
+// Форма (с библиотекой телефонов) подключается после показа страницы, а не во время первой загрузки.
+let lead = null;
+const mountOnce = () => (lead ||= mountLead(form, {
   context: () => ctx,
   policyVersion: data.policyVersion,
   onSuccess() { location.assign('/thank-you'); },
@@ -187,13 +219,15 @@ const lead = mountLead(form, {
     document.getElementById('lead-done-text').textContent = `Вышлем вам ${what} в ${r.channelLabel}: ${r.contact}. Локальная демонстрация — заявка не ушла в CRM.`;
     form.hidden = true; done.hidden = false; done.querySelector('h3').focus();
   }
-});
+}));
 const submitLabel = form.querySelector('.lf-submit-label');
 const submitIcon = form.querySelector('.lf-icon');
+addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(mountOnce), 1200), { once: true });
 function openLead(trigger) {
+  mountOnce();
   const kind = trigger.dataset.kind === 'all' || (trigger.hasAttribute('data-dock') && active === 'catalog') ? 'all' : 'property';
   const slug = trigger.dataset.slug || active;
-  if (!done.hidden) { lead.reset(); form.hidden = false; done.hidden = true; }
+  if (!done.hidden) { mountOnce().reset(); form.hidden = false; done.hidden = true; }
   ctx = { kind, slug };
   const p = props.get(slug);
   const thumb = dialog.querySelector('.drawer-thumb');
@@ -226,6 +260,6 @@ document.addEventListener('click', e => {
 dialog.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dialog.close()));
 dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
 dialog.addEventListener('close', () => {
-  if (!done.hidden) { lead.reset(); form.hidden = false; done.hidden = true; }
+  if (!done.hidden) { mountOnce().reset(); form.hidden = false; done.hidden = true; }
   if (opener?.isConnected) opener.focus({ preventScroll: true });
 });

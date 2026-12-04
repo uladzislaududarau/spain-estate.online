@@ -71,12 +71,11 @@ def cover(img, w, h, pos=(0.5, 0.5)):
 
 
 def main():
-    sizes = json.loads((ROOT / 'shared' / 'media.json').read_text())
+    sizes = json.loads((ROOT / 'shared' / 'img.json').read_text())
     photos = []
-    for key, dims in sizes.items():
+    for key in sizes:
         slug = key.split('/')[0]
-        width = max(map(int, dims))
-        photos.append((slug, Image.open(MEDIA / f'{key}-{width}.webp').convert('RGB')))
+        photos.append((slug, Image.open(ROOT / 'shared' / 'img' / f'{key}-1440.webp').convert('RGB')))
     rng = random.Random(7)
     rng.shuffle(photos)
 

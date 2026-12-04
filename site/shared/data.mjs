@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 
 export const BRAND = 'Spain Property for Sale';
-const media = JSON.parse(readFileSync(new URL('./media.json', import.meta.url)));
+const media = JSON.parse(readFileSync(new URL('./img.json', import.meta.url)));
 const POOL = 'Бассейн — дополнительная опция';
 const SM = 'Сан-Мигель-де-Салинас';
 
@@ -88,17 +88,17 @@ export const properties = [
 
 export const bySlug = new Map(properties.map(p => [p.slug, p]));
 
-// Изображение: ширины из media.json, webp.
+// Изображение: AVIF + WebP из site/shared/img (увеличены моделью Apple, см. site/tools/encode-photos.py).
 export function picture(id) {
-  const sizes = media[id];
-  const widths = Object.keys(sizes).map(Number).sort((a, b) => a - b);
-  const max = widths.at(-1);
-  const src = w => `/shared/media/${id}-${w}.webp`;
+  const m = media[id];
+  const url = (w, ext) => `/shared/img/${id}-${w}.${ext}`;
+  const set = (ext, list) => list.map(w => `${url(w, ext)} ${w}w`).join(', ');
+  const max = Math.max(...m.avif);
   return {
-    srcset: widths.map(w => `${src(w)} ${w}w`).join(', '),
-    src: src(widths.find(w => w >= 800) || max),
-    thumb: src(widths[0]), small: src(widths.find(w => w >= 480) || max), large: src(max),
-    width: max, height: sizes[max]
+    avif: set('avif', m.avif), srcset: set('webp', m.webp),
+    lowAvif: url(960, 'avif'), low: url(960, 'webp'),
+    src: url(960, 'webp'), small: url(480, 'webp'), large: url(1440, 'webp'),
+    width: max, height: m.h[max]
   };
 }
 

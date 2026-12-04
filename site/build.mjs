@@ -37,7 +37,7 @@ export async function buildPersiana({ output, origin, source }) {
   // Только клиентские файлы: render.mjs, data.mjs, page.mjs и build.mjs в dist не попадают.
   await mkdir(path.join(output, 'persiana'), { recursive: true });
   for (const file of ['persiana.css', 'persiana.js', 'consent.js', 'thank-you.js']) await cp(path.join(here, 'persiana', file), path.join(output, 'persiana', file));
-  for (const entry of ['lib', 'media', 'fonts', 'lead.js', 'logo.svg', 'logo-white.svg', 'favicon.svg', 'media.json']) {
+  for (const entry of ['lib', 'img', 'media', 'fonts', 'lead.js', 'logo.svg', 'logo-white.svg', 'favicon.svg']) {
     await cp(path.join(here, 'shared', entry), path.join(output, 'shared', entry), { recursive: true });
   }
 }

@@ -13,9 +13,18 @@ const DOC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 // Арка из логотипа — общий мотив ставни «Все объекты».
 const ARCH = `<svg class="arch" viewBox="0 0 48 50" aria-hidden="true"><path d="M4 48V23C4 11.4 12.95 2 24 2s20 9.4 20 21v25h-8V23c0-7.2-5.37-13-12-13s-12 5.8-12 13v25H4Z"/><path d="M20 29h8v19h-8z"/></svg>`;
 
-function img(image, { cls = '', sizes, eager = false } = {}) {
+// Размер главного кадра ставни: на телефоне кадр обрезается по высоте раскрытой ламели.
+export const BAND_SIZES = '(min-width: 900px) 72vw, 190vw';
+
+// <picture>: AVIF, запасной WebP. low — лёгкая версия 960px для свёрнутых ставен (полная подставляется при раскрытии).
+function img(image, { cls = '', sizes, priority = 'lazy', low = false, deferred = false } = {}) {
   const p = picture(image.id);
-  return `<img class="${cls}" src="${p.src}" srcset="${p.srcset}" sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${esc(image.alt)}" style="object-position:${image.pos || '50% 50%'}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  const avif = low ? `${p.lowAvif} 960w` : p.avif;
+  const webp = low ? `${p.low} 960w` : p.srcset;
+  const load = priority === 'high' ? 'fetchpriority="high"' : priority === 'low' ? 'fetchpriority="low"' : 'loading="lazy"';
+  // deferred: адреса подставляет скрипт, когда блок подходит к экрану (лента фото под первым экраном).
+  const a = deferred ? 'data-' : '';
+  return `<picture><source type="image/avif" ${a}srcset="${avif}" sizes="${sizes}"><img class="${cls}" ${a}src="${p.src}" ${a}srcset="${webp}" sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${esc(image.alt)}" style="object-position:${image.pos || '50% 50%'}" ${load} decoding="async"></picture>`;
 }
 
 function band(p, active) {
@@ -26,8 +35,8 @@ function band(p, active) {
   return `<article class="band" data-slug="${p.slug}" style="--i:${p.index}"${isActive ? ' data-active' : ''}>
   <a class="band-hit" href="/${p.slug}" ${isActive ? 'tabindex="-1" aria-hidden="true"' : ''}><span class="sr">${esc(p.name)}, ${esc(priceLabel(p))}</span></a>
   <div class="band-media" data-frame="0">
-    ${img(first, { cls: 'band-img', sizes: '(min-width: 900px) 72vw, 220vw', eager: true })}
-    ${tall ? img(tall, { cls: 'band-tall', sizes: '(min-width: 900px) 10vw, 100vw' }) : ''}
+    ${img(first, { cls: 'band-img', sizes: BAND_SIZES, priority: isActive ? 'high' : 'low', low: !isActive })}
+    ${tall ? img(tall, { cls: 'band-tall', sizes: '(min-width: 900px) 15vw, 1px' }) : ''}
   </div>
   <div class="band-spine" aria-hidden="true">
     <span class="spine-no">${pad(p.index)}</span>
@@ -89,7 +98,7 @@ function detail(p, active) {
   </div>
   <dl class="d-specs">${specs.map(([v, l]) => `<div${String(v).length > 7 ? ' class="is-long"' : ''}><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
   <div class="d-strip" tabindex="0" aria-label="Все изображения ${esc(p.name)}">
-    ${p.images.map(i => `<figure class="${i.tall ? 'is-tall' : ''}">${img(i, { sizes: '(min-width: 900px) 60vw, 88vw' })}<figcaption>${esc(i.caption)}${i.note ? ` · <strong>${esc(i.note)}</strong>` : ''}</figcaption></figure>`).join('')}
+    ${p.images.map(i => `<figure class="${i.tall ? 'is-tall' : ''}">${img(i, { sizes: i.tall ? '(min-width: 900px) 20vw, 40vw' : '(min-width: 900px) 60vw, 82vw', deferred: true })}<figcaption>${esc(i.caption)}${i.note ? ` · <strong>${esc(i.note)}</strong>` : ''}</figcaption></figure>`).join('')}
   </div>
   <div class="d-cols">
     <ul class="d-high">${p.highlights.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
@@ -223,7 +232,6 @@ export function renderPersiana(path, options = {}) {
     html: page({
       title, description, path: path === '/' ? '/' : `/${slug}`, og: p ? picture(p.images[0].id).large : null, origin: OPT.origin,
       css: CSS, js: '/persiana/persiana.js', theme: THEME,
-      fonts: ['sofia-sans-extra-condensed-latin-normal.woff2', 'golos-text-cyrillic-normal.woff2'],
       data: { active: slug, policyVersion: OPT.policyVersion, properties: properties.map(x => ({ slug: x.slug, name: x.name, price: x.price, priceLabel: priceLabel(x), presentation: x.presentation, title: `${x.name} — ${x.type.toLowerCase()} ${priceLabel(x)}, ${x.city} | ${BRAND}`, images: x.images.map(i => ({ caption: i.caption, note: i.note || '', alt: i.alt, pos: i.pos || '50% 50%', ...picture(i.id) })) })) },
       body: body(slug)
     })

@@ -1,7 +1,6 @@
-@font-face { font-family: 'Sofia X'; src: url(/shared/fonts/sofia-sans-extra-condensed-cyrillic-normal.woff2) format('woff2'); font-weight: 300 800; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: 'Sofia X'; src: url(/shared/fonts/sofia-sans-extra-condensed-latin-normal.woff2) format('woff2'); font-weight: 300 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Golos'; src: url(/shared/fonts/golos-text-cyrillic-normal.woff2) format('woff2'); font-weight: 400 600; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: 'Golos'; src: url(/shared/fonts/golos-text-latin-normal.woff2) format('woff2'); font-weight: 400 600; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Шрифты: один файл на семейство, только нужные символы (русский, латиница, цифры, знаки). */
+@font-face { font-family: 'Sofia X'; src: url(/shared/fonts/sofia-sans-extra-condensed-ru-lat.woff2) format('woff2'); font-weight: 300 800; font-display: block; }
+@font-face { font-family: 'Golos'; src: url(/shared/fonts/golos-text-ru-lat.woff2) format('woff2'); font-weight: 400 600; font-display: block; }
 
 :root {
   --ink: #11120f; --ink-2: #1b1c18; --bone: #efe9de; --bone-2: #cfc7b8; --mute: #a39d91;
@@ -14,6 +13,7 @@
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body { margin: 0; background: var(--ink); color: var(--bone); font: 400 16px/1.5 var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 img { display: block; max-width: 100%; }
+picture { display: contents; }
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
@@ -45,6 +45,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .band-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .band-tall { opacity: 0; transition: opacity .5s; }
 .band:not([data-active]) .band-tall { opacity: 1; }
+/* У раскрытой ставни вертикальный кадр не виден — и не загружается */
+.band[data-active] .band-tall { display: none; }
 .band::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(17,18,15,.28) 0%, rgba(17,18,15,0) 30%, rgba(17,18,15,.15) 55%, rgba(17,18,15,.86) 100%); transition: background-color .6s; }
 .band:not([data-active])::after { background-color: rgba(17,18,15,.42); }
 @media (hover: hover) and (pointer: fine) {
