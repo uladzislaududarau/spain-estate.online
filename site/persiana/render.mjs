@@ -219,8 +219,10 @@ ${mbar(p)}
   <div class="drawer-in">
     <button type="button" class="drawer-back" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>Назад</button>
     <button type="button" class="drawer-x" data-close aria-label="Закрыть"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
-    <div class="drawer-thumb" aria-hidden="true"></div>
-    <h2 class="drawer-title" id="lead-title" tabindex="-1" autofocus>—</h2>
+    <div class="drawer-hero">
+      <div class="drawer-thumb" aria-hidden="true"></div>
+      <h2 class="drawer-title" id="lead-title" tabindex="-1" autofocus>—</h2>
+    </div>
     <p class="drawer-what" id="lead-what"></p>
     ${QUIZ}
     <form class="lf" id="lead-form" novalidate>
