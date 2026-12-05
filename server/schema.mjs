@@ -4,7 +4,7 @@ import { steps, policyVersion } from '../showcase/assets/quiz.config.mjs';
 import { normalizeContact, normalizeName } from '../showcase/assets/contact.mjs';
 import { normalizePricing, pricingRegionIds, pricingCityIds, pricingDataForRegion } from './pricing-lead.mjs';
 import { getMinimumPrice, selectedBudgetRanges } from '../showcase/assets/pricing.mjs';
-import { showcaseProperties, showcaseLeadTypes } from './showcase-lead.mjs';
+import { showcaseProperties, showcaseLeadTypes, showcaseQuiz, quizBudgetFits } from './showcase-lead.mjs';
 const values = id => steps.find(step => step.id === id).options.map(option => option[0]);
 const propertyTypes = [...new Set([...values('propertyType'), 'both'])];
 const regionIds = [...new Set([...values('regions'), ...pricingRegionIds])];
@@ -70,8 +70,14 @@ export const showcaseLeadSchema = z.object({
   contact: z.string().trim().min(5).max(64),
   consent: z.object({ accepted: z.literal(true), policyVersion: z.literal(policyVersion) }).strict(),
   website: z.string().max(200).default(''),
+  quiz: z.object({
+    purpose: z.enum(Object.keys(showcaseQuiz.purpose)),
+    type: z.enum(Object.keys(showcaseQuiz.type)),
+    budget: z.enum(Object.keys(showcaseQuiz.budget))
+  }).strict().refine(quizBudgetFits).optional(),
   attribution: attributionSchema.optional()
-}).strict().refine(lead => (lead.leadType === 'property_presentation') === Boolean(lead.property));
+}).strict().refine(lead => (lead.leadType === 'property_presentation') === Boolean(lead.property))
+  .refine(lead => !lead.quiz || lead.leadType === 'catalog_access');
 function validateShowcaseLead(body) {
   const result = showcaseLeadSchema.safeParse(body);
   if (!result.success) return { error: result.error.issues.some(issue => issue.path[0] === 'name') ? 'invalid_name' : 'invalid_request' };

@@ -104,7 +104,7 @@ export function mountLead(form, { context, onSuccess, onReset, policyVersion } =
       const body = {
         kind: 'showcase', requestId, name: cleanName, language: 'ru',
         leadType: all ? 'catalog_access' : 'property_presentation',
-        ...(all ? {} : { property: ctx.slug }),
+        ...(all ? (ctx.quiz ? { quiz: ctx.quiz } : {}) : { property: ctx.slug }),
         messenger: isTg ? 'telegram' : 'whatsapp', contact,
         ...(isTg ? {} : { phoneCountry: phoneState.country }),
         consent: { accepted: true, policyVersion },

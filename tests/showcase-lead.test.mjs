@@ -36,3 +36,29 @@ test('Письмо и строка таблицы для заявки витри
   assert.equal(row.length, sheetColumns.length);
   assert.equal(row[9], 'Презентация объекта: TM Tower (от €607 000)');
 });
+test('Все объекты: ответы мини-квиза в письме и таблице', () => {
+  const body = { ...base(), leadType: 'catalog_access', quiz: { purpose: 'investment', type: 'villa', budget: '1000-3000' } };
+  delete body.property;
+  const { data, error } = validateLead(body);
+  assert.equal(error, undefined);
+  const lead = { ...data, leadId: crypto.randomUUID(), savedAt: '2026-12-05T10:00:00.000Z', consent: { ...data.consent, timestamp: '2026-12-05T10:00:00.000Z' } };
+  const text = leadMessage(lead);
+  assert.match(text, /Цель: Для инвестиций \/ сдачи в аренду/);
+  assert.match(text, /Тип объекта: Вилла/);
+  assert.match(text, /Бюджет: €1 000 000 – €3 000 000/);
+  const row = sheetRow(lead);
+  assert.equal(row.length, sheetColumns.length);
+  assert.equal(row[9], 'Доступ ко всем объектам\nДля инвестиций / сдачи в аренду');
+  assert.equal(row[10], 'Вилла');
+  assert.equal(row[11], '€1 000 000 – €3 000 000');
+});
+test('Мини-квиз: неверные ответы и квиз у презентации отклоняются', () => {
+  const all = { ...base(), leadType: 'catalog_access' }; delete all.property;
+  assert.equal(validateLead({ ...all, quiz: { purpose: 'x', type: 'apartment', budget: 'to250' } }).error, 'invalid_request');
+  assert.equal(validateLead({ ...all, quiz: { purpose: 'living', type: 'apartment', budget: 'to250', extra: 1 } }).error, 'invalid_request');
+  assert.equal(validateLead({ ...base(), quiz: { purpose: 'living', type: 'apartment', budget: 'to250' } }).error, 'invalid_request');
+  // Виллы и пентхаусы — только премиальные диапазоны, апартаменты и таунхаусы — только базовые.
+  assert.equal(validateLead({ ...all, quiz: { purpose: 'living', type: 'villa', budget: 'to250' } }).error, 'invalid_request');
+  assert.equal(validateLead({ ...all, quiz: { purpose: 'living', type: 'apartment', budget: '1000-3000' } }).error, 'invalid_request');
+  assert.equal(validateLead({ ...all, quiz: { purpose: 'living', type: 'penthouse', budget: '1000-3000' } }).error, undefined);
+});

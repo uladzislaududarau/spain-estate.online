@@ -41,6 +41,27 @@ function img(image, { cls = '', sizes, priority = 'lazy', low = false, deferred 
   return `<picture>${phone}<source type="image/avif" ${a}srcset="${avif}" sizes="${sizes}"><img class="${cls}" ${a}src="${p.src}" ${a}srcset="${webp}" sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${esc(image.alt)}" style="object-position:${image.pos || '50% 50%'}" ${load} decoding="async"></picture>`;
 }
 
+// Мини-квиз «Все объекты» (ключи ответов — server/showcase-lead.mjs). Фото — из каталога, грузятся только когда квиз открыт.
+const LQ_SIZES = '(max-width: 899px) 46vw, 210px';
+const lqPhoto = (v, id, pos, label, sub = '') => `<button type="button" class="lq-opt lq-photo" data-v="${v}" aria-pressed="false"><span class="lq-pic">${img({ id, alt: '', pos }, { cls: 'lq-img', sizes: LQ_SIZES })}</span><span class="lq-txt"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+const lqRow = (v, label) => `<button type="button" class="lq-opt lq-row" data-v="${v}" aria-pressed="false"><b>${label}</b></button>`;
+const QUIZ = `<div class="lq" id="lead-quiz" hidden>
+      <div class="lq-step" data-q="purpose" role="group" aria-labelledby="lq-q1">
+        <p class="lq-q" id="lq-q1" tabindex="-1">Проекты под какие цели?</p>
+        <div class="lq-opts lq-two">${lqPhoto('living', 'coronella-living/terrace-pool', '50% 60%', 'Для жизни', 'Переезд, жизнь у моря, сезонный отдых')}${lqPhoto('investment', 'tm-tower/coast', '50% 45%', 'Для инвестиций', 'Сдача в аренду и рост стоимости')}</div>
+      </div>
+      <div class="lq-step" data-q="type" role="group" aria-labelledby="lq-q2" hidden>
+        <p class="lq-q" id="lq-q2" tabindex="-1">Выберите тип объектов:</p>
+        <div class="lq-opts lq-grid">${lqPhoto('apartment', 'nature-resort/aerial-rear', '50% 50%', 'Апартаменты')}${lqPhoto('penthouse', 'tm-tower/terrace', '50% 50%', 'Пентхаус')}${lqPhoto('villa', 'villas-de-la-sal/villa-pool', '50% 55%', 'Вилла')}${lqPhoto('townhouse', 'horizon-ii/pool-facade', '50% 50%', 'Таунхаус или бунгало')}</div>
+      </div>
+      <div class="lq-step" data-q="budget" role="group" aria-labelledby="lq-q3" hidden>
+        <p class="lq-q" id="lq-q3" tabindex="-1">Выберите диапазон бюджета:</p>
+        <div class="lq-opts lq-list" data-set="basic">${lqRow('to250', 'До €250 000')}${lqRow('250-500', '€250 000 – €500 000')}${lqRow('500-1000', '€500 000 – €1 000 000')}${lqRow('from1000', 'Свыше €1 000 000')}</div>
+        <div class="lq-opts lq-list" data-set="premium" hidden>${lqRow('to1000', 'До €1 000 000')}${lqRow('1000-3000', '€1 000 000 – €3 000 000')}${lqRow('from3000', 'Свыше €3 000 000')}</div>
+      </div>
+      <div class="lq-foot"><button type="button" class="lq-back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>Назад</button></div>
+    </div>`;
+
 function band(p, active) {
   const isActive = p.slug === active;
   const H = isActive ? 'h1' : 'h2';
@@ -88,10 +109,10 @@ function allBand(active) {
   return `<article class="band band-all" data-slug="catalog" style="--i:6"${isActive ? ' data-active' : ''}>
   <a class="band-hit" href="/catalog" ${isActive ? 'tabindex="-1" aria-hidden="true"' : ''}><span class="sr">Все объекты</span></a>
   <div class="band-media">${img({ id: 'all-objects/poster', alt: '', pos: '50% 50%' }, { cls: 'band-img', sizes: BAND_SIZES, priority: isActive ? 'high' : 'low', low: !isActive, later: !isActive })}${ALL_VIDEO}</div>
-  <div class="band-spine" aria-hidden="true"><span class="spine-name">Все объекты</span><span class="spine-lock"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span></div>
+  <div class="band-spine" aria-hidden="true"><span class="spine-name">Все объекты</span><span class="spine-badge">более 3&nbsp;000</span><span class="spine-lock"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span></div>
   <div class="band-open">
     <${isActive ? 'h1' : 'h2'} class="open-title" tabindex="-1">Все объекты</${isActive ? 'h1' : 'h2'}>
-    <p class="all-text">Получите доступ ко всем доступным проектам Испании с актуальными ценами, планировками и условиями.</p>
+    <div class="all-lead"><span class="all-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="lk-shackle" d="M8 15V7.5a4 4 0 0 1 8 0V11"/><rect x="5.5" y="11" width="13" height="9.5" rx="2" fill="currentColor"/><path class="lk-hole" d="M12 14.4v2.6"/></svg></span><p class="all-text">Получите доступ ко всем доступным проектам Испании с актуальными ценами, планировками и условиями.</p></div>
     <ul class="all-tags"><li>Новостройки</li><li>Вторичная недвижимость</li><li>Объекты в ипотеку</li><li>Рассрочка от застройщика</li><li>Виллы</li><li>Апартаменты и пентхаусы</li><li>Бунгало и таунхаусы</li><li>С мебелью «под ключ»</li><li>Юридическая проверка объекта</li></ul>
     <div class="open-actions"><button type="button" class="btn-bone" data-lead data-kind="all">Получить доступ ко всем объектам</button></div>
   </div>
@@ -202,9 +223,10 @@ ${mbar(p)}
     <div class="drawer-thumb" aria-hidden="true"></div>
     <h2 class="drawer-title" id="lead-title" tabindex="-1" autofocus>—</h2>
     <p class="drawer-what" id="lead-what"></p>
+    ${QUIZ}
     <form class="lf" id="lead-form" novalidate>
       ${LEAD_FIELDS}
-      <div class="lf-foot"><button type="submit" class="btn-blue lf-submit"><span class="lf-icon" aria-hidden="true">${DOC_ICON}</span><span class="lf-submit-label">Получить презентацию</span></button></div>
+      <div class="lf-foot"><button type="submit" class="btn-blue lf-submit"><span class="lf-icon" aria-hidden="true">${DOC_ICON}</span><span class="lf-submit-label">Получить презентацию</span></button><button type="button" class="lq-back" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>Назад</button></div>
     </form>
     <div class="drawer-done" id="lead-done" hidden>
       <h3 tabindex="-1">Заявка принята</h3>

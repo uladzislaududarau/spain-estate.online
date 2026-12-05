@@ -2,7 +2,7 @@ import { contactMethodLabel } from '../showcase/assets/contact.mjs';
 import { steps, legacyAnswerLabels } from '../showcase/assets/quiz.config.mjs';
 import { pricingLines, attributionLines, regionLabel } from './pricing-labels.mjs';
 import { z } from 'zod';
-import { isShowcaseLead, showcaseRequest } from '../server/showcase-lead.mjs';
+import { isShowcaseLead, showcaseRequest, showcaseQuizLabel } from '../server/showcase-lead.mjs';
 
 const emailAddress = z.string().email();
 export function notificationRecipients(raw) {
@@ -48,6 +48,7 @@ export function leadMessage(lead, timeZone = 'Asia/Nicosia', format = 'text') {
       'Имя: ' + value(lead.name) + '\nЯзык: ' + value('Русский'),
       'Способ связи: ' + value(contactMethodLabel(lead.messenger)) + '\nКонтакт: ' + value(lead.contact),
       'Запрос: ' + value(showcaseRequest(lead)),
+      ...(lead.quiz ? ['Подбор:\nЦель: ' + value(showcaseQuizLabel(lead, 'purpose')) + '\nТип объекта: ' + value(showcaseQuizLabel(lead, 'type')) + '\nБюджет: ' + value(showcaseQuizLabel(lead, 'budget'))] : []),
       ...attributionLines(lead.attribution).map(line => value(line))
     ];
     if (format === 'email') return '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1c2445">' + blocks.map(block => '<p style="margin:0 0 16px">' + block.replaceAll('\n', '<br>') + '</p>').join('') + '</div>';

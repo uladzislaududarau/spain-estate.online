@@ -299,17 +299,69 @@ const mountOnce = () => (lead ||= mountLead(form, {
 const submitLabel = form.querySelector('.lf-submit-label');
 const submitIcon = form.querySelector('.lf-icon');
 addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(mountOnce), 1200), { once: true });
+const ALL_WHAT = 'Получите доступ ко всем доступным проектам Испании с актуальными ценами, планировками и условиями.';
+// Мини-квиз «Все объекты»: цель → тип → бюджет → контакты. Выбор сразу ведёт дальше; «Назад» внизу сохраняет ответы.
+const quiz = (() => {
+  const box = document.getElementById('lead-quiz');
+  const steps = [...box.querySelectorAll('.lq-step')];
+  const boxBack = box.querySelector('.lq-foot');
+  const formBack = form.querySelector('.lf-foot .lq-back');
+  const what = document.getElementById('lead-what');
+  const answers = {};
+  let at = 0;
+  let timer = 0;
+  // Виллы и пентхаусы — свои диапазоны бюджета (server/showcase-lead.mjs); ответ из другого набора сбрасывается.
+  const budgetStep = box.querySelector('.lq-step[data-q=budget]');
+  const syncBudgets = () => {
+    const set = ['villa', 'penthouse'].includes(answers.type) ? 'premium' : 'basic';
+    budgetStep.querySelectorAll('[data-set]').forEach(l => { l.hidden = l.dataset.set !== set; });
+    if (answers.budget && !budgetStep.querySelector(`[data-set=${set}] [data-v="${answers.budget}"]`)) {
+      delete answers.budget; delete ctx.quiz;
+      budgetStep.querySelectorAll('.lq-opt').forEach(o => o.setAttribute('aria-pressed', 'false'));
+    }
+  };
+  const show = (i, dir) => {
+    clearTimeout(timer);
+    at = i;
+    const onForm = i === steps.length;
+    steps.forEach((st, k) => { st.hidden = k !== i; });
+    box.hidden = onForm; form.hidden = !onForm;
+    what.textContent = onForm ? 'Все доступные проекты по вашим критериям будут высланы на указанные вами контакты.' : ALL_WHAT;
+    boxBack.hidden = i === 0;
+    formBack.hidden = !onForm;
+    const el = onForm ? form : steps[i];
+    if (dir && !reduce.matches) { el.classList.remove('lq-in-f', 'lq-in-b'); void el.offsetWidth; el.classList.add(dir > 0 ? 'lq-in-f' : 'lq-in-b'); }
+    if (dir) (onForm ? form.querySelector('input[name=messenger]:checked') : steps[i].querySelector('.lq-q'))?.focus({ preventScroll: true });
+    dialog.scrollTop = 0;
+  };
+  steps.forEach((st, i) => st.addEventListener('click', e => {
+    const b = e.target.closest('.lq-opt');
+    if (!b) return;
+    answers[st.dataset.q] = b.dataset.v;
+    st.querySelectorAll('.lq-opt').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+    if (st.dataset.q === 'type') syncBudgets();
+    if (steps.every(x => answers[x.dataset.q])) ctx.quiz = { ...answers };
+    clearTimeout(timer);
+    timer = setTimeout(() => show(i + 1, 1), reduce.matches ? 0 : 240);
+  }));
+  for (const b of [boxBack.querySelector('.lq-back'), formBack]) b.addEventListener('click', () => at > 0 && show(at - 1, -1));
+  return {
+    start() { show(0, 0); if (steps.every(x => answers[x.dataset.q])) ctx.quiz = { ...answers }; },
+    stop() { clearTimeout(timer); box.hidden = true; form.hidden = false; formBack.hidden = true; }
+  };
+})();
 function openLead(trigger) {
   mountOnce();
   const kind = trigger.dataset.kind === 'all' || (trigger.hasAttribute('data-dock') && active === 'catalog') ? 'all' : 'property';
   const slug = trigger.dataset.slug || active;
   if (!done.hidden) { mountOnce().reset(); form.hidden = false; done.hidden = true; }
   ctx = { kind, slug };
+  if (kind === 'all') quiz.start(); else quiz.stop();
   const p = props.get(slug);
   const thumb = dialog.querySelector('.drawer-thumb');
   if (kind === 'all') {
     dialog.querySelector('#lead-title').textContent = 'Получить доступ ко всем объектам';
-    dialog.querySelector('#lead-what').textContent = 'Получите доступ ко всем доступным проектам Испании с актуальными ценами, планировками и условиями.';
+    dialog.querySelector('#lead-what').textContent = ALL_WHAT;
     // Шапка «Все объекты» — размытая стена карточек (site/tools/make-all-objects-wall.py).
     thumb.hidden = false;
     thumb.style.backgroundImage = 'image-set(url(/shared/media/all-objects/wall-600.webp) 1x, url(/shared/media/all-objects/wall-1200.webp) 2x)';
