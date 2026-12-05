@@ -146,24 +146,24 @@ export function mountLead(form, { context, onSuccess, onReset, policyVersion } =
 // Разметка полей одинакова для обоих сайтов, оформление — у каждого своё.
 export const LEAD_FIELDS = `
   <fieldset class="lf-channels">
-    <legend class="lf-label">Куда прислать</legend>
+    <legend class="lf-label">Укажите удобный способ получения</legend>
     <label class="lf-channel"><input type="radio" name="messenger" value="whatsapp" checked><span><i data-icon="whatsapp"></i>WhatsApp</span></label>
     <label class="lf-channel"><input type="radio" name="messenger" value="telegram"><span><i data-icon="telegram"></i>Telegram</span></label>
   </fieldset>
   <div class="lf-field" data-channel="whatsapp">
-    <label class="lf-label" for="lf-phone">Номер WhatsApp</label>
+    <label class="lf-label" for="lf-phone">Введите ваш WhatsApp</label>
     <input id="lf-phone" name="phone" type="tel" inputmode="tel" required>
     <div data-phone-slot></div>
   </div>
   <div class="lf-field" data-channel="telegram" hidden>
-    <label class="lf-label" for="lf-tg">Telegram</label>
+    <label class="lf-label" for="lf-tg">Введите ваш Telegram</label>
     <input id="lf-tg" name="telegram" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username или +34 612 345 678" disabled>
     <p class="quiz-hint">Можно вставить номер с кодом страны или аккаунт</p>
   </div>
   <p class="lf-error" id="quiz-error" data-error="contact" aria-live="polite"></p>
   <div class="lf-field">
-    <label class="lf-label" for="lf-name">Имя</label>
-    <input id="lf-name" name="name" type="text" autocomplete="given-name" maxlength="80" required>
+    <label class="lf-label sr" for="lf-name">Имя</label>
+    <input id="lf-name" name="name" type="text" autocomplete="given-name" maxlength="80" placeholder="Ваше имя" required>
     <p class="lf-error" data-error="name" aria-live="polite"></p>
   </div>
   <label class="lf-consent"><input type="checkbox" name="consent" checked><span>Согласен на обработку данных по <a href="/privacy" target="_blank" rel="noopener">политике конфиденциальности</a></span></label>

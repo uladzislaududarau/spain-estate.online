@@ -43,6 +43,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .band[data-active] .band-hit { display: none; }
 .band-media { position: absolute; inset: 0; z-index: -2; background: var(--ink-2); }
 .band-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Кадр свёрнутой ставни ещё не подставлен (грузится после главного): не показывать alt-текст. */
+.band-media img[data-later-src] { visibility: hidden; }
 .band-tall { opacity: 0; transition: opacity .5s; }
 .band:not([data-active]) .band-tall { opacity: 1; }
 /* У раскрытой ставни вертикальный кадр не виден — и не загружается */
@@ -64,10 +66,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .band-spine { position: absolute; inset: 20px 0 24px; display: flex; flex-direction: column; align-items: center; gap: 18px; pointer-events: none; transition: opacity .35s; }
 .band[data-active] .band-spine { opacity: 0; }
-.spine-no { font: 500 13px/1 var(--text); letter-spacing: .08em; color: var(--bone-2); }
+.spine-lock { display: none; }
 .spine-name, .spine-price { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
-.spine-name { margin-top: auto; font: 600 clamp(24px, 2.1vw, 34px)/1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
-.spine-price { font: 400 clamp(19px, 1.5vw, 24px)/1 var(--display); color: var(--bone-2); font-variant-numeric: tabular-nums; }
+.spine-name { font: 600 clamp(24px, 2.1vw, 34px)/1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
+.spine-price { margin-top: auto; font: 400 clamp(19px, 1.5vw, 24px)/1 var(--display); color: var(--bone-2); font-variant-numeric: tabular-nums; }
 
 .band-open { position: absolute; left: clamp(24px, 3.4vw, 56px); bottom: clamp(24px, 4.4vh, 52px); width: min(64vw, 940px); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
 .band[data-active] .band-open { opacity: 1; visibility: visible; transition: opacity .5s .45s; }
@@ -86,6 +88,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .drawer-thumb[hidden] + .drawer-kind { margin-top: 72px; }
 .d-specs .is-long dd { font-size: clamp(40px, 4.4vw, 76px); }
 .all-text { margin: 18px 0 0; max-width: 34ch; font: 400 20px/1.4 var(--text); }
+.all-tags { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; max-width: 760px; }
+.all-tags li { padding: 8px 14px; border: 1px solid rgba(239,233,222,.32); border-radius: 999px; background: rgba(17,18,15,.35); font: 500 14px/1.2 var(--text); color: var(--bone); white-space: nowrap; }
+.all-tags + .open-actions { margin-top: 40px; }
 
 .btn-bone, .btn-ink, .btn-blue { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border: 0; border-radius: 0; font: 600 15px/1 var(--text); letter-spacing: .01em; transition: transform .15s, background-color .2s; }
 .btn-bone { background: var(--bone); color: var(--ink); }
@@ -114,12 +119,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes slat { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
 /* Ставня «Все объекты» — фирменный синий и арка из логотипа */
-.band-all { background: var(--blue); }
-.band-all .band-media { background: var(--blue); }
-.band-all::after { display: none; }
-.band-all .arch { position: absolute; right: 5%; bottom: 0; height: 88%; width: auto; fill: none; stroke: rgba(255,255,255,.28); stroke-width: .35; transition: opacity .6s; }
-.band-all:not([data-active]) .arch { opacity: .0; }
-.band-all .spine-no { font: 600 26px/1 var(--display); color: #fff; }
+/* «Все объекты»: видео карточек объектов, затемнение как у свёрнутых ставен (сильнее, чем у раскрытого объекта). */
+.band-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease-out; pointer-events: none; }
+.band-video.is-playing { opacity: 1; }
+.band-all::after, .band-all[data-active]::after { background: linear-gradient(180deg, rgba(12,13,11,.45) 0%, rgba(12,13,11,.15) 28%, rgba(12,13,11,.7) 62%, rgba(12,13,11,.96) 100%), linear-gradient(90deg, rgba(12,13,11,.6) 0%, rgba(12,13,11,.25) 55%, rgba(12,13,11,0) 85%); background-color: rgba(12,13,11,.42); }
+.band-all:not([data-active])::after { background-color: rgba(12,13,11,.55); }
 .band-all .spine-name { color: #fff; }
 .band-all .open-title { font-size: clamp(64px, 9vw, 168px); }
 .band-all .btn-bone { background: #fff; color: #0c2a72; }
@@ -203,7 +207,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lf-icon { display: inline-flex; }
 .lf-icon[hidden] { display: none; }
 .lf-icon svg { width: 18px; height: 18px; }
-.lf-channels { border: 0; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lf-channels { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .lf-channels legend { padding: 0; margin-bottom: 10px; }
 .lf-label { display: block; font: 500 13px/1 var(--text); color: var(--bone-2); margin-bottom: 8px; letter-spacing: .02em; }
 .lf-channel { position: relative; }
@@ -213,7 +217,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lf-channel svg { width: 20px; height: 20px; }
 .lf-channel input:checked + span { background: var(--bone); color: var(--ink); border-color: var(--bone); }
 .lf-channel input:focus-visible + span { outline: 2px solid var(--bone); outline-offset: 3px; }
-.lf-field { margin-top: 10px; }
+.lf { --lf-gap: 44px; }
+/* Одинаковый шаг между блоками формы: кнопки мессенджера → поле контакта → поле имени.
+   Подсказка под номером живёт внутри этого шага и не раздвигает поля. */
+.lf-field { margin-top: var(--lf-gap); position: relative; }
+/* Поле контакта с надписью сверху: надпись (13px + 8px) входит в тот же шаг, расстояние от кнопок до поля не меняется. */
+.lf-field[data-channel] { margin-top: calc(var(--lf-gap) - 21px); }
+.lf-field[data-channel] > .lf-label { line-height: 13px; height: 13px; margin-bottom: 8px; }
+.lf-field > .quiz-hint, .lf-field [data-phone-slot] > .quiz-hint { position: absolute; left: 0; right: 0; top: calc(100% + 8px); margin: 0; }
+.lf:has(#quiz-error:not(:empty)) .lf-field[data-channel] .quiz-hint { display: none; }
+/* Ошибка контакта встаёт на место подсказки и тоже не раздвигает поля. */
+#quiz-error:not(:empty) { height: 0; overflow: visible; margin: 4px 0 -4px; }
 .lf input[type=tel], .lf input[type=text], .lf select { width: 100%; min-height: 52px; padding: 0 14px; background: transparent; border: 1px solid rgba(239,233,222,.3); border-radius: 0; color: var(--bone); font: 400 16px/1 var(--text); }
 .lf input:focus, .lf select:focus { border-color: var(--bone); outline: none; }
 .lf input[aria-invalid] { border-color: #ff8a73; }
@@ -228,6 +242,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lf-consent { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; margin-top: 16px; font-size: 13px; color: var(--bone-2); }
 .lf-consent input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--bone); }
 .lf [type=submit] { width: 100%; }
+/* Главная кнопка формы на 40% выше обычной (52 → 72px). */
+.lf-submit { min-height: 72px; }
 .lf [type=submit]:disabled { opacity: .7; cursor: progress; }
 .drawer-done { margin-top: 28px; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 .drawer-done h3 { margin: 0; font: 700 44px/.9 var(--display); text-transform: uppercase; outline: none; }
@@ -252,7 +268,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Телефон и узкие экраны: ставни становятся горизонтальными ламелями */
 @media (max-width: 899px) {
   :root { --box: 56px; }
-  .box-logo img { height: 30px; }
+  .box-logo img, .foot-logo img { height: 30px; }
   .box-all { padding: 14px 8px; font-size: 13px; }
   .dock { display: none; }
   .shutters { flex-direction: column; height: calc(100svh - var(--box)); min-height: 600px; }
@@ -264,10 +280,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .band-spine { inset: 0 16px; flex-direction: row; align-items: center; gap: 12px; }
   .spine-name, .spine-price { writing-mode: horizontal-tb; transform: none; }
   .spine-name { margin: 0; font-size: 22px; flex: 1; overflow: hidden; text-overflow: ellipsis; }
-  .spine-price { font-size: 20px; }
-  .spine-no { width: 22px; }
+  .spine-price { margin: 0; font-size: 20px; }
+  .spine-lock { display: flex; color: #fff; }
   .band:not([data-active])::after { background-color: rgba(17,18,15,.6); }
   .band[data-active]::after { background: linear-gradient(180deg, rgba(17,18,15,.2) 0%, rgba(17,18,15,0) 22%, rgba(17,18,15,.5) 48%, rgba(17,18,15,.92) 78%); }
+  .band-all::after, .band-all[data-active]::after { background: linear-gradient(180deg, rgba(12,13,11,.5) 0%, rgba(12,13,11,.62) 30%, rgba(12,13,11,.9) 62%, rgba(12,13,11,.97) 100%); background-color: rgba(12,13,11,.35); }
+  .band-all:not([data-active])::after { background-color: rgba(12,13,11,.7); }
   .band-tall { display: none; }
   .band-open { left: 16px; right: 16px; bottom: 16px; width: auto; }
   .open-meta { font-size: 13px; }
@@ -283,9 +301,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .frame-cap { display: none; }
   .frame-btn { width: 44px; height: 44px; }
   .frame-count { min-width: 52px; font-size: 16px; }
-  .band-all .arch { height: 80%; right: -8%; }
   .all-text { font-size: 17px; }
   .band-all .open-title { font-size: clamp(52px, 16vw, 80px); }
+  .all-tags { margin-top: 14px; gap: 6px; }
+  .all-tags li { padding: 6px 11px; font-size: 13px; }
+  .all-tags + .open-actions { margin-top: 30px; }
   /* Закреплённая панель внизу после первого экрана */
   .dock-cta, .is-docked .dock-cta { display: none; }
   .mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
@@ -333,3 +353,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .thanks { min-height: calc(100svh - var(--box) - 120px); display: flex; flex-direction: column; justify-content: center; }
 .thanks h1 { font-size: clamp(64px, 12vw, 160px); }
 .thanks #ty-text { margin-top: 20px; font-size: clamp(18px, 2vw, 24px); color: var(--bone); max-width: 32ch; }
+/* Невысокие телефоны: капсулы «Все объекты» — одной строкой с прокруткой, чтобы заголовок не уходил за край. */
+@media (max-width: 899px) and (max-height: 780px) {
+  .all-tags { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .all-tags::-webkit-scrollbar { display: none; }
+  .all-tags li { flex: none; }
+}

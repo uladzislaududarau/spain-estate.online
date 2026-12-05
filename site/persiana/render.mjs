@@ -11,20 +11,34 @@ const pad = n => String(n).padStart(2, '0');
 const DOC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
 
 // Арка из логотипа — общий мотив ставни «Все объекты».
-const ARCH = `<svg class="arch" viewBox="0 0 48 50" aria-hidden="true"><path d="M4 48V23C4 11.4 12.95 2 24 2s20 9.4 20 21v25h-8V23c0-7.2-5.37-13-12-13s-12 5.8-12 13v25H4Z"/><path d="M20 29h8v19h-8z"/></svg>`;
+// «Все объекты»: зацикленное видео карточек объектов поверх обложки (первый кадр).
+// Источники подставляет persiana.js после загрузки главного кадра: AV1, где поддерживается, иначе H.264; телефон — 960px.
+const ALL_VIDEO_SOURCES = JSON.stringify([
+  { src: '/shared/media/all-objects/hq-mobile.av1.mp4', type: 'video/mp4; codecs="av01.0.08M.08"', media: '(max-width: 899px)' },
+  { src: '/shared/media/all-objects/hq-mobile.mp4', type: 'video/mp4', media: '(max-width: 899px)' },
+  { src: '/shared/media/all-objects/hq-desktop.av1.mp4', type: 'video/mp4; codecs="av01.0.08M.08"' },
+  { src: '/shared/media/all-objects/hq-desktop.mp4', type: 'video/mp4' }
+]);
+const ALL_VIDEO = `<video class="band-video" muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1" data-sources='${ALL_VIDEO_SOURCES}'></video>`;
 
 // Размер главного кадра ставни: на телефоне кадр обрезается по высоте раскрытой ламели.
 export const BAND_SIZES = '(min-width: 900px) 72vw, 190vw';
 
 // <picture>: AVIF, запасной WebP. low — лёгкая версия 960px для свёрнутых ставен (полная подставляется при раскрытии).
-function img(image, { cls = '', sizes, priority = 'lazy', low = false, deferred = false } = {}) {
+// Телефон: кадры ставен не больше 1440px — на экране шириной 390pt 2560px неотличимы, а весят почти вдвое больше.
+export const PHONE = '(max-width: 899px)';
+export const PHONE_MAX = 1440;
+const capSet = set => set.split(', ').filter(e => Number(e.split(' ')[1].slice(0, -1)) <= PHONE_MAX).join(', ');
+function img(image, { cls = '', sizes, priority = 'lazy', low = false, deferred = false, later = false } = {}) {
   const p = picture(image.id);
   const avif = low ? `${p.lowAvif} 960w` : p.avif;
   const webp = low ? `${p.low} 960w` : p.srcset;
   const load = priority === 'high' ? 'fetchpriority="high"' : priority === 'low' ? 'fetchpriority="low"' : 'loading="lazy"';
   // deferred: адреса подставляет скрипт, когда блок подходит к экрану (лента фото под первым экраном).
-  const a = deferred ? 'data-' : '';
-  return `<picture><source type="image/avif" ${a}srcset="${avif}" sizes="${sizes}"><img class="${cls}" ${a}src="${p.src}" ${a}srcset="${webp}" sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${esc(image.alt)}" style="object-position:${image.pos || '50% 50%'}" ${load} decoding="async"></picture>`;
+  // later: адреса подставляет скрипт сразу после загрузки главного кадра (свёрнутые ставни не отнимают у него канал).
+  const a = deferred ? 'data-' : later ? 'data-later-' : '';
+  const phone = sizes === BAND_SIZES ? `<source media="${PHONE}" type="image/avif" ${a}srcset="${capSet(avif)}" sizes="${sizes}"><source media="${PHONE}" type="image/webp" ${a}srcset="${capSet(webp)}" sizes="${sizes}">` : '';
+  return `<picture>${phone}<source type="image/avif" ${a}srcset="${avif}" sizes="${sizes}"><img class="${cls}" ${a}src="${p.src}" ${a}srcset="${webp}" sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${esc(image.alt)}" style="object-position:${image.pos || '50% 50%'}" ${load} decoding="async"></picture>`;
 }
 
 function band(p, active) {
@@ -35,11 +49,10 @@ function band(p, active) {
   return `<article class="band" data-slug="${p.slug}" style="--i:${p.index}"${isActive ? ' data-active' : ''}>
   <a class="band-hit" href="/${p.slug}" ${isActive ? 'tabindex="-1" aria-hidden="true"' : ''}><span class="sr">${esc(p.name)}, ${esc(priceLabel(p))}</span></a>
   <div class="band-media" data-frame="0">
-    ${img(first, { cls: 'band-img', sizes: BAND_SIZES, priority: isActive ? 'high' : 'low', low: !isActive })}
-    ${tall ? img(tall, { cls: 'band-tall', sizes: '(min-width: 900px) 15vw, 1px' }) : ''}
+    ${img(first, { cls: 'band-img', sizes: BAND_SIZES, priority: isActive ? 'high' : 'low', low: !isActive, later: !isActive })}
+    ${tall ? img(tall, { cls: 'band-tall', sizes: '(min-width: 900px) 15vw, 1px', later: true }) : ''}
   </div>
   <div class="band-spine" aria-hidden="true">
-    <span class="spine-no">${pad(p.index)}</span>
     <span class="spine-name">${esc(p.name)}</span>
     <span class="spine-price">${esc(priceLabel(p))}</span>
   </div>
@@ -74,11 +87,12 @@ function allBand(active) {
   const isActive = active === 'catalog';
   return `<article class="band band-all" data-slug="catalog" style="--i:6"${isActive ? ' data-active' : ''}>
   <a class="band-hit" href="/catalog" ${isActive ? 'tabindex="-1" aria-hidden="true"' : ''}><span class="sr">Все объекты</span></a>
-  <div class="band-media">${ARCH}</div>
-  <div class="band-spine" aria-hidden="true"><span class="spine-no">+</span><span class="spine-name">Все объекты</span><span class="spine-price"></span></div>
+  <div class="band-media">${img({ id: 'all-objects/poster', alt: '', pos: '50% 50%' }, { cls: 'band-img', sizes: BAND_SIZES, priority: isActive ? 'high' : 'low', low: !isActive, later: !isActive })}${ALL_VIDEO}</div>
+  <div class="band-spine" aria-hidden="true"><span class="spine-name">Все объекты</span><span class="spine-lock"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span></div>
   <div class="band-open">
     <${isActive ? 'h1' : 'h2'} class="open-title" tabindex="-1">Все объекты</${isActive ? 'h1' : 'h2'}>
-    <p class="all-text">Получите все топовые предложения с актуальными ценами, планировками и условиями.</p>
+    <p class="all-text">Получите доступ ко всем доступным проектам Испании с актуальными ценами, планировками и условиями.</p>
+    <ul class="all-tags"><li>Новостройки</li><li>Вторичная недвижимость</li><li>Объекты в ипотеку</li><li>Рассрочка от застройщика</li><li>Виллы</li><li>Апартаменты и пентхаусы</li><li>Бунгало и таунхаусы</li><li>С мебелью «под ключ»</li><li>Юридическая проверка объекта</li></ul>
     <div class="open-actions"><button type="button" class="btn-bone" data-lead data-kind="all">Получить доступ ко всем объектам</button></div>
   </div>
 </article>`;

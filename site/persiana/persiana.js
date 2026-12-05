@@ -17,9 +17,18 @@ let movingTimer = 0;
 let AVIF = false;
 { const t = new Image(); t.onload = () => { AVIF = t.width > 0; }; t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAFwAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAH21kYXQSAAoFGAAGBCAyDBgACiiihAAAsBNL2A=='; }
 const SIZES = '(min-width: 900px) 72vw, 190vw';
+// Телефон: кадры не больше 1440px (как <source media> в разметке).
+const phone = matchMedia('(max-width: 899px)');
+const capAlways = set => set.split(', ').filter(e => Number(e.split(' ')[1].slice(0, -1)) <= 1440).join(', ');
+const cap = set => phone.matches ? capAlways(set) : set;
 function setPicture(img, image) {
-  const source = img.parentElement?.tagName === 'PICTURE' ? img.parentElement.querySelector('source[type="image/avif"]') : null;
-  if (source) { source.sizes = SIZES; source.srcset = image.avif; }
+  if (img.parentElement?.tagName === 'PICTURE') img.parentElement.querySelectorAll('source').forEach(source => {
+    const avif = source.type === 'image/avif';
+    source.sizes = SIZES;
+    source.srcset = source.media ? capAlways(avif ? image.avif : image.srcset) : image.avif;
+    source.removeAttribute('data-later-srcset');
+  });
+  img.removeAttribute('data-later-srcset'); img.removeAttribute('data-later-src');
   img.sizes = SIZES; img.srcset = image.srcset; img.src = image.src;
 }
 // Свёрнутая ставня держит лёгкую версию 960px; полная подставляется при наведении и раскрытии.
@@ -102,6 +111,73 @@ const deferredImages = new IntersectionObserver(entries => entries.forEach(entry
   img.src = img.dataset.src; img.removeAttribute('data-src');
 }), { rootMargin: '0px 0px 50% 0px' });
 document.querySelectorAll('img[data-src]').forEach(img => deferredImages.observe(img));
+// Видео «Все объекты»: грузится после главного кадра, играет только на экране и на видимой вкладке.
+// Без видео (Save-Data, «уменьшить движение») остаётся обложка — первый кадр.
+// Если формат не запустился или завис на кадре — переходим к следующему (AV1 → H.264).
+function startVideos() {
+  if (reduce.matches || navigator.connection?.saveData) return;
+  const videos = [...document.querySelectorAll('video.band-video[data-sources]')];
+  if (!videos.length) return;
+  const visible = new Set();
+  const state = new WeakMap();
+  const play = v => {
+    if (document.hidden || !v.src) return;
+    v.play().catch(() => {});
+    const s = state.get(v);
+    clearTimeout(s.watch);
+    const from = v.currentTime;
+    // Страж: данные есть, вкладка видна, а время за 4 с не сдвинулось — источник не декодируется, берём следующий.
+    // Пока видео ещё грузится (медленная сеть) — просто ждём дальше.
+    s.watch = setTimeout(() => {
+      if (!visible.has(v) || document.hidden || v.currentTime !== from) return;
+      if (v.readyState < 3) play(v); else next(v);
+    }, 4000);
+  };
+  const next = v => {
+    const s = state.get(v);
+    const pick = s.list[++s.i];
+    if (!pick) { v.pause(); return; }
+    v.src = pick.src;
+    if (visible.has(v)) play(v);
+  };
+  const attach = v => {
+    if (state.has(v)) return;
+    let list = [];
+    try { list = JSON.parse(v.dataset.sources); } catch {}
+    list = list.filter(s => (!s.media || matchMedia(s.media).matches) && v.canPlayType(s.type) !== '');
+    if (!list.length) return;
+    state.set(v, { list, i: 0, watch: 0 });
+    v.muted = true; v.defaultMuted = true;
+    v.addEventListener('playing', () => v.classList.add('is-playing'));
+    v.addEventListener('error', () => next(v));
+    v.preload = 'auto';
+    v.src = list[0].src;
+  };
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting) { visible.add(v); attach(v); play(v); } else { visible.delete(v); v.pause(); }
+  }), { rootMargin: '100px' });
+  videos.forEach(v => io.observe(v));
+  document.addEventListener('visibilitychange', () => visible.forEach(v => document.hidden ? v.pause() : play(v)));
+  // Браузер мог отклонить автозапуск — повторяем при первом касании, клике или прокрутке.
+  const kick = () => visible.forEach(v => v.paused && play(v));
+  for (const t of ['pointerdown', 'keydown', 'scroll']) addEventListener(t, kick, { once: true, passive: true });
+}
+// Свёрнутые ставни: кадры начинают грузиться, когда главный кадр уже на экране (или через 2,5 с — страховка).
+{
+  const hero = document.querySelector('.band[data-active] .band-img');
+  let done = false;
+  const loadLater = () => {
+    if (done) return; done = true;
+    startVideos();
+    document.querySelectorAll('[data-later-srcset], [data-later-src]').forEach(n => {
+      if (n.dataset.laterSrcset) { n.srcset = n.dataset.laterSrcset; n.removeAttribute('data-later-srcset'); }
+      if (n.dataset.laterSrc) { n.src = n.dataset.laterSrc; n.removeAttribute('data-later-src'); }
+    });
+  };
+  if (!hero || hero.complete) loadLater();
+  else { hero.addEventListener('load', loadLater, { once: true }); hero.addEventListener('error', loadLater, { once: true }); setTimeout(loadLater, 2500); }
+}
 const frameJobs = new WeakMap();
 bandOf(active) && (bandOf(active).dataset.full = '1');
 function showFrame(band, index) {
@@ -135,13 +211,13 @@ function showFrame(band, index) {
     slat.className = 'slat';
     slat.style.cssText = `top:${(k * 100) / count}%;height:${100 / count + .2}%;animation-delay:${k * 55}ms`;
     const im = new Image();
-    im.sizes = SIZES; im.srcset = AVIF ? image.avif : image.srcset; im.src = image.src; im.alt = '';
+    im.sizes = SIZES; im.srcset = cap(AVIF ? image.avif : image.srcset); im.src = image.src; im.alt = '';
     im.style.cssText = `top:${-(k * h) / count}px;height:${h}px;object-position:${image.pos}`;
     slat.append(im);
     slats.append(slat);
   }
   const preload = new Image();
-  preload.sizes = SIZES; preload.srcset = AVIF ? image.avif : image.srcset; preload.src = image.src;
+  preload.sizes = SIZES; preload.srcset = cap(AVIF ? image.avif : image.srcset); preload.src = image.src;
   const job = { apply, slats, started: false, timer: 0, cleanup: 0 };
   frameJobs.set(band, job);
   (preload.decode ? preload.decode() : Promise.resolve()).catch(() => {}).then(() => {
@@ -233,7 +309,7 @@ function openLead(trigger) {
   const thumb = dialog.querySelector('.drawer-thumb');
   if (kind === 'all') {
     dialog.querySelector('#lead-title').textContent = 'Получить доступ ко всем объектам';
-    dialog.querySelector('#lead-what').textContent = 'Получите все топовые предложения с актуальными ценами, планировками и условиями.';
+    dialog.querySelector('#lead-what').textContent = 'Получите доступ ко всем доступным проектам Испании с актуальными ценами, планировками и условиями.';
     // Шапка «Все объекты» — размытая стена карточек (site/tools/make-all-objects-wall.py).
     thumb.hidden = false;
     thumb.style.backgroundImage = 'image-set(url(/shared/media/all-objects/wall-600.webp) 1x, url(/shared/media/all-objects/wall-1200.webp) 2x)';
