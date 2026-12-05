@@ -59,7 +59,6 @@ const QUIZ = `<div class="lq" id="lead-quiz" hidden>
         <div class="lq-opts lq-list" data-set="basic">${lqRow('to250', 'До €250 000')}${lqRow('250-500', '€250 000 – €500 000')}${lqRow('500-1000', '€500 000 – €1 000 000')}${lqRow('from1000', 'Свыше €1 000 000')}</div>
         <div class="lq-opts lq-list" data-set="premium" hidden>${lqRow('to1000', 'До €1 000 000')}${lqRow('1000-3000', '€1 000 000 – €3 000 000')}${lqRow('from3000', 'Свыше €3 000 000')}</div>
       </div>
-      <div class="lq-foot"><button type="button" class="lq-back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>Назад</button></div>
     </div>`;
 
 function band(p, active) {
@@ -109,7 +108,7 @@ function allBand(active) {
   return `<article class="band band-all" data-slug="catalog" style="--i:6"${isActive ? ' data-active' : ''}>
   <a class="band-hit" href="/catalog" ${isActive ? 'tabindex="-1" aria-hidden="true"' : ''}><span class="sr">Все объекты</span></a>
   <div class="band-media">${img({ id: 'all-objects/poster', alt: '', pos: '50% 50%' }, { cls: 'band-img', sizes: BAND_SIZES, priority: isActive ? 'high' : 'low', low: !isActive, later: !isActive })}${ALL_VIDEO}</div>
-  <div class="band-spine" aria-hidden="true"><span class="spine-name">Все объекты</span><span class="spine-badge">более 3&nbsp;000</span><span class="spine-lock"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span></div>
+  <div class="band-spine" aria-hidden="true"><span class="spine-name">Все объекты</span><span class="spine-badge">Более 3&nbsp;000 проектов</span><span class="spine-lock"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span></div>
   <div class="band-open">
     <${isActive ? 'h1' : 'h2'} class="open-title" tabindex="-1">Все объекты</${isActive ? 'h1' : 'h2'}>
     <div class="all-lead"><span class="all-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="lk-shackle" d="M8 15V7.5a4 4 0 0 1 8 0V11"/><rect x="5.5" y="11" width="13" height="9.5" rx="2" fill="currentColor"/><path class="lk-hole" d="M12 14.4v2.6"/></svg></span><p class="all-text">Получите доступ ко всем доступным проектам Испании с актуальными ценами, планировками и условиями.</p></div>
@@ -219,6 +218,7 @@ ${footer()}
 ${mbar(p)}
 <dialog class="drawer" id="lead" aria-labelledby="lead-title">
   <div class="drawer-in">
+    <button type="button" class="drawer-back" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>Назад</button>
     <button type="button" class="drawer-x" data-close aria-label="Закрыть"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
     <div class="drawer-thumb" aria-hidden="true"></div>
     <h2 class="drawer-title" id="lead-title" tabindex="-1" autofocus>—</h2>
@@ -226,7 +226,7 @@ ${mbar(p)}
     ${QUIZ}
     <form class="lf" id="lead-form" novalidate>
       ${LEAD_FIELDS}
-      <div class="lf-foot"><button type="submit" class="btn-blue lf-submit"><span class="lf-icon" aria-hidden="true">${DOC_ICON}</span><span class="lf-submit-label">Получить презентацию</span></button><button type="button" class="lq-back" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>Назад</button></div>
+      <div class="lf-foot"><button type="submit" class="btn-blue lf-submit"><span class="lf-icon" aria-hidden="true">${DOC_ICON}</span><span class="lf-submit-label">Получить презентацию</span></button></div>
     </form>
     <div class="drawer-done" id="lead-done" hidden>
       <h3 tabindex="-1">Заявка принята</h3>

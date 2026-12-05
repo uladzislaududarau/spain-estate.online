@@ -273,8 +273,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .drawer-done p { color: var(--bone-2); margin: 14px 0 24px; }
 
 /* Ловушка для ботов */
-.lf[hidden], .lq[hidden], .lq-step[hidden], .lq-opts[hidden], .lq-back[hidden], .lq-foot[hidden] { display: none; }
-.lq { flex: 1; display: flex; flex-direction: column; margin-top: 26px; }
+.lf[hidden], .lq[hidden], .lq-step[hidden], .lq-opts[hidden] { display: none; }
+.lq { margin-top: 26px; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 .lq-q { margin: 0 0 18px; font: 600 26px/1.15 var(--text); letter-spacing: -.01em; outline: none; text-wrap: balance; }
 .lq-opts { display: grid; gap: 10px; }
 .lq-opt { position: relative; width: 100%; padding: 0; border: 1px solid rgba(239,233,222,.22); background: transparent; color: var(--bone); text-align: left; font: 500 16px/1.25 var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .2s, background-color .2s, color .2s, transform .15s var(--out); }
@@ -303,14 +303,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lq-row::after { content: ''; flex: none; width: 18px; height: 18px; border: 1px solid currentColor; border-radius: 50%; opacity: .55; }
 .lq-row[aria-pressed=true] { background: var(--bone); border-color: var(--bone); color: var(--ink); }
 .lq-row[aria-pressed=true]::after { opacity: 1; background: radial-gradient(circle, currentColor 0 4px, transparent 5px); }
-.lq-foot { position: sticky; bottom: 0; margin: auto -32px 0; padding: 20px 32px calc(32px + env(safe-area-inset-bottom)); background: var(--ink-2); display: flex; justify-content: center; }
-.lq-back { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 0; background: none; color: var(--bone-2); font: 500 15px/1 var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .2s; }
-.lq-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--out); }
-@media (hover: hover) { .lq-back:hover { color: var(--bone); } .lq-back:hover svg { transform: translateX(-3px); } }
-.lq-back:active svg { transform: translateX(-3px); }
-.lq-back:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; color: var(--bone); }
-.lf-foot .lq-back { display: flex; margin: 8px auto 0; color: rgba(239,233,222,.32); }
-@media (hover: hover) { .lf-foot .lq-back:hover { color: var(--bone-2); } }
+/* «Назад» квиза — вверху слева, напротив крестика; тусклая, чтобы не спорить с ответами. */
+.drawer-back { position: absolute; top: 12px; left: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: rgba(201,195,184,.6); font: 500 14px/1 var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; text-shadow: 0 1px 2px rgba(0,0,0,.55); transition: color .2s; }
+.drawer-back[hidden] { display: none; }
+.drawer-back svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.55)); transition: transform .2s var(--out); }
+@media (hover: hover) { .drawer-back:hover { color: #e9e4da; } .drawer-back:hover svg { transform: translateX(-3px); } }
+.drawer-back:active svg { transform: translateX(-3px); }
+.drawer-back:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
 .lq-in-f { animation: lq-in-f .26s var(--out) both; }
 .lq-in-b { animation: lq-in-b .26s var(--out) both; }
 @keyframes lq-in-f { from { opacity: 0; transform: translateX(22px); } }
@@ -377,7 +376,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .all-lock { width: 60px; height: 60px; }
   .all-lock svg { width: 26px; height: 26px; }
   .lq { margin-top: 20px; }
-  .lq-foot { margin: auto -20px 0; padding: 16px 20px calc(24px + env(safe-area-inset-bottom)); }
   .lq-txt { padding: 12px 12px 14px; }
   .lq-two .lq-txt b { font-size: 16px; }
   .lq-q { font-size: 22px; margin-bottom: 14px; }

@@ -293,19 +293,18 @@ const mountOnce = () => (lead ||= mountLead(form, {
   onLocalSuccess(r) {
     const what = r.lead_type === 'catalog_access' ? 'все топовые предложения' : `презентацию ${props.get(r.property_slug).name}`;
     document.getElementById('lead-done-text').textContent = `Вышлем вам ${what} в ${r.channelLabel}: ${r.contact}. Локальная демонстрация — заявка не ушла в CRM.`;
-    form.hidden = true; done.hidden = false; done.querySelector('h3').focus();
+    form.hidden = true; dialog.querySelector('.drawer-back').hidden = true; done.hidden = false; done.querySelector('h3').focus();
   }
 }));
 const submitLabel = form.querySelector('.lf-submit-label');
 const submitIcon = form.querySelector('.lf-icon');
 addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(mountOnce), 1200), { once: true });
 const ALL_WHAT = 'Получите доступ ко всем доступным проектам Испании с актуальными ценами, планировками и условиями.';
-// Мини-квиз «Все объекты»: цель → тип → бюджет → контакты. Выбор сразу ведёт дальше; «Назад» внизу сохраняет ответы.
+// Мини-квиз «Все объекты»: цель → тип → бюджет → контакты. Выбор сразу ведёт дальше; «Назад» (вверху слева) сохраняет ответы.
 const quiz = (() => {
   const box = document.getElementById('lead-quiz');
   const steps = [...box.querySelectorAll('.lq-step')];
-  const boxBack = box.querySelector('.lq-foot');
-  const formBack = form.querySelector('.lf-foot .lq-back');
+  const back = dialog.querySelector('.drawer-back');
   const what = document.getElementById('lead-what');
   const answers = {};
   let at = 0;
@@ -327,8 +326,7 @@ const quiz = (() => {
     steps.forEach((st, k) => { st.hidden = k !== i; });
     box.hidden = onForm; form.hidden = !onForm;
     what.textContent = onForm ? 'Все доступные проекты по вашим критериям будут высланы на указанные вами контакты.' : ALL_WHAT;
-    boxBack.hidden = i === 0;
-    formBack.hidden = !onForm;
+    back.hidden = i === 0;
     const el = onForm ? form : steps[i];
     if (dir && !reduce.matches) { el.classList.remove('lq-in-f', 'lq-in-b'); void el.offsetWidth; el.classList.add(dir > 0 ? 'lq-in-f' : 'lq-in-b'); }
     if (dir) (onForm ? form.querySelector('input[name=messenger]:checked') : steps[i].querySelector('.lq-q'))?.focus({ preventScroll: true });
@@ -344,10 +342,10 @@ const quiz = (() => {
     clearTimeout(timer);
     timer = setTimeout(() => show(i + 1, 1), reduce.matches ? 0 : 240);
   }));
-  for (const b of [boxBack.querySelector('.lq-back'), formBack]) b.addEventListener('click', () => at > 0 && show(at - 1, -1));
+  back.addEventListener('click', () => at > 0 && show(at - 1, -1));
   return {
     start() { show(0, 0); if (steps.every(x => answers[x.dataset.q])) ctx.quiz = { ...answers }; },
-    stop() { clearTimeout(timer); box.hidden = true; form.hidden = false; formBack.hidden = true; }
+    stop() { clearTimeout(timer); box.hidden = true; form.hidden = false; back.hidden = true; }
   };
 })();
 function openLead(trigger) {
