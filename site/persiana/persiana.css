@@ -435,3 +435,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .all-lock svg { width: 22px; height: 22px; }
   .all-lead .all-text { font-size: 15px; }
 }
+/* Скелетон: пока фото не загрузилось — мягкий блик по месту картинки (не пустота). Снимается классом .is-ready. */
+@keyframes skel { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.skel:not(.is-ready) { background-image: linear-gradient(100deg, rgba(239,233,222,0) 35%, rgba(239,233,222,.07) 50%, rgba(239,233,222,0) 65%); background-size: 200% 100%; animation: skel 1.4s linear infinite; }
+.d-strip img.skel:not(.is-ready) { background-image: linear-gradient(100deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.45) 50%, rgba(255,255,255,0) 65%); }
+.lq-img { opacity: 0; transition: opacity .25s var(--out); }
+.lq-pic.is-ready .lq-img { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .skel:not(.is-ready) { animation: none; } }

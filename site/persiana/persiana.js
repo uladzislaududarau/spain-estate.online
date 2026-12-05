@@ -103,13 +103,17 @@ addEventListener('popstate', () => {
 
 // Смена кадра «ламелями» жалюзи.
 // Лента фото под первым экраном загружается, когда до неё остаётся ~полэкрана.
-const deferredImages = new IntersectionObserver(entries => entries.forEach(entry => {
-  if (!entry.isIntersecting) return;
-  const img = entry.target;
+const showDeferred = img => {
   deferredImages.unobserve(img);
+  if (!img.dataset.src) return;
   img.parentElement.querySelectorAll('[data-srcset]').forEach(n => { n.srcset = n.dataset.srcset; n.removeAttribute('data-srcset'); });
   img.src = img.dataset.src; img.removeAttribute('data-src');
-}), { rootMargin: '0px 0px 50% 0px' });
+};
+const deferredImages = new IntersectionObserver(entries => entries.forEach(entry => entry.isIntersecting && showDeferred(entry.target)), { rootMargin: '0px 0px 50% 0px' });
+// Скелетон (.skel) мерцает, пока внутри не загрузилась картинка; дальше анимация снимается.
+const markReady = img => img.closest('.skel')?.classList.add('is-ready');
+document.addEventListener('load', e => { if (e.target.tagName === 'IMG') markReady(e.target); }, true);
+document.querySelectorAll('.skel img, img.skel').forEach(img => { if (img.complete && img.naturalWidth) markReady(img); });
 document.querySelectorAll('img[data-src]').forEach(img => deferredImages.observe(img));
 // Видео «Все объекты»: грузится после главного кадра, играет только на экране и на видимой вкладке.
 // Без видео (Save-Data, «уменьшить движение») остаётся обложка — первый кадр.
@@ -175,8 +179,36 @@ function startVideos() {
       if (n.dataset.laterSrc) { n.src = n.dataset.laterSrc; n.removeAttribute('data-later-src'); }
     });
   };
-  if (!hero || hero.complete) loadLater();
-  else { hero.addEventListener('load', loadLater, { once: true }); hero.addEventListener('error', loadLater, { once: true }); setTimeout(loadLater, 2500); }
+  // Прогрев: когда первый экран готов и браузер свободен, по очереди (по 2) грузим всё, что понадобится дальше:
+  // превью квиза, шапки окна заявки, кадры всех объектов в размере показа, ленты фото. Клики потом — из кеша.
+  const warm = () => {
+    loadQuizImages();
+    if (navigator.connection?.saveData) return;
+    const dpr2 = devicePixelRatio > 1.5;
+    const jobs = [{ src: `/shared/media/all-objects/wall-${dpr2 ? 1200 : 600}.webp` }];
+    const all = [...props.values()];
+    all.forEach(p => jobs.push({ src: dpr2 ? p.images[0].src : p.images[0].small }));
+    all.forEach(p => p.images.forEach(im => jobs.push({ sizes: SIZES, srcset: cap(AVIF ? im.avif : im.srcset), src: im.src })));
+    let active = 0;
+    const next = () => {
+      while (active < 2 && jobs.length) {
+        const j = jobs.shift(); active++;
+        const im = new Image();
+        im.fetchPriority = 'low'; im.decoding = 'async';
+        if (j.srcset) { im.sizes = j.sizes; im.srcset = j.srcset; }
+        im.onload = im.onerror = () => { active--; next(); };
+        im.src = j.src;
+      }
+      if (!jobs.length && !active) document.querySelectorAll('img[data-src]').forEach(showDeferred);
+    };
+    next();
+  };
+  const warmSoon = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(warm, { timeout: 2000 });
+  const afterHero = () => document.readyState === 'complete' ? warmSoon() : addEventListener('load', warmSoon, { once: true });
+  let warmed = false;
+  const loadLaterHook = () => { loadLater(); if (!warmed) { warmed = true; afterHero(); } };
+  if (!hero || hero.complete) loadLaterHook();
+  else { hero.addEventListener('load', loadLaterHook, { once: true }); hero.addEventListener('error', loadLaterHook, { once: true }); setTimeout(loadLaterHook, 2500); }
 }
 const frameJobs = new WeakMap();
 bandOf(active) && (bandOf(active).dataset.full = '1');
@@ -299,6 +331,11 @@ const mountOnce = () => (lead ||= mountLead(form, {
 const submitLabel = form.querySelector('.lf-submit-label');
 const submitIcon = form.querySelector('.lf-icon');
 addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(mountOnce), 1200), { once: true });
+// Превью квиза: адреса подставляются при прогреве или при первом открытии окна «Все объекты» — что раньше.
+function loadQuizImages() {
+  document.querySelectorAll('[data-q-srcset]').forEach(n => { n.srcset = n.dataset.qSrcset; n.removeAttribute('data-q-srcset'); });
+  document.querySelectorAll('img[data-q-src]').forEach(n => { n.src = n.dataset.qSrc; n.removeAttribute('data-q-src'); });
+}
 const ALL_WHAT = 'Получите доступ ко всем доступным проектам Испании с актуальными ценами, планировками и условиями.';
 // Мини-квиз «Все объекты»: цель → тип → бюджет → контакты. Выбор сразу ведёт дальше; «Назад» (вверху слева) сохраняет ответы.
 const quiz = (() => {
@@ -354,7 +391,7 @@ function openLead(trigger) {
   const slug = trigger.dataset.slug || active;
   if (!done.hidden) { mountOnce().reset(); form.hidden = false; done.hidden = true; }
   ctx = { kind, slug };
-  if (kind === 'all') quiz.start(); else quiz.stop();
+  if (kind === 'all') { loadQuizImages(); quiz.start(); } else quiz.stop();
   const p = props.get(slug);
   const thumb = dialog.querySelector('.drawer-thumb');
   if (kind === 'all') {
@@ -373,7 +410,8 @@ function openLead(trigger) {
     thumb.hidden = false;
     submitLabel.textContent = 'Получить презентацию';
     submitIcon.hidden = false;
-    thumb.style.backgroundImage = `image-set(url(${p.images[frame].src}) 1x, url(${p.images[frame].large}) 2x)`;
+    // Шапка 480×180: хватает 480 px (1x) и 960 px (2x); эти же файлы грузит прогрев.
+    thumb.style.backgroundImage = `image-set(url(${p.images[frame].small}) 1x, url(${p.images[frame].src}) 2x)`;
     thumb.style.backgroundPosition = p.images[frame].pos;
   }
   opener = trigger;

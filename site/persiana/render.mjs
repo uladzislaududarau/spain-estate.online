@@ -41,9 +41,8 @@ function img(image, { cls = '', sizes, priority = 'lazy', low = false, deferred 
   return `<picture>${phone}<source type="image/avif" ${a}srcset="${avif}" sizes="${sizes}"><img class="${cls}" ${a}src="${p.src}" ${a}srcset="${webp}" sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${esc(image.alt)}" style="object-position:${image.pos || '50% 50%'}" ${load} decoding="async"></picture>`;
 }
 
-// Мини-квиз «Все объекты» (ключи ответов — server/showcase-lead.mjs). Фото — из каталога, грузятся только когда квиз открыт.
-const LQ_SIZES = '(max-width: 899px) 46vw, 210px';
-const lqPhoto = (v, id, pos, label, sub = '') => `<button type="button" class="lq-opt lq-photo" data-v="${v}" aria-pressed="false"><span class="lq-pic">${img({ id, alt: '', pos }, { cls: 'lq-img', sizes: LQ_SIZES })}</span><span class="lq-txt"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+// Мини-квиз «Все объекты» (ключи ответов — server/showcase-lead.mjs). Фото — отдельные превью 440×330 (site/shared/img/quiz), грузятся в фоне после первого экрана.
+const lqPhoto = (v, id, pos, label, sub = '') => `<button type="button" class="lq-opt lq-photo" data-v="${v}" aria-pressed="false"><span class="lq-pic skel"><picture><source type="image/avif" data-q-srcset="/shared/img/quiz/${v}.avif"><img class="lq-img" data-q-src="/shared/img/quiz/${v}.webp" width="440" height="330" alt="" decoding="async"></picture></span><span class="lq-txt"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
 const lqRow = (v, label) => `<button type="button" class="lq-opt lq-row" data-v="${v}" aria-pressed="false"><b>${label}</b></button>`;
 const QUIZ = `<div class="lq" id="lead-quiz" hidden>
       <div class="lq-step" data-q="purpose" role="group" aria-labelledby="lq-q1">
@@ -68,7 +67,7 @@ function band(p, active) {
   const tall = p.images.find(i => i.tall);
   return `<article class="band" data-slug="${p.slug}" style="--i:${p.index}"${isActive ? ' data-active' : ''}>
   <a class="band-hit" href="/${p.slug}" ${isActive ? 'tabindex="-1" aria-hidden="true"' : ''}><span class="sr">${esc(p.name)}, ${esc(priceLabel(p))}</span></a>
-  <div class="band-media" data-frame="0">
+  <div class="band-media skel" data-frame="0">
     ${img(first, { cls: 'band-img', sizes: BAND_SIZES, priority: isActive ? 'high' : 'low', low: !isActive, later: !isActive })}
     ${tall ? img(tall, { cls: 'band-tall', sizes: '(min-width: 900px) 15vw, 1px', later: true }) : ''}
   </div>
@@ -107,8 +106,8 @@ function allBand(active) {
   const isActive = active === 'catalog';
   return `<article class="band band-all" data-slug="catalog" style="--i:6"${isActive ? ' data-active' : ''}>
   <a class="band-hit" href="/catalog" ${isActive ? 'tabindex="-1" aria-hidden="true"' : ''}><span class="sr">Все объекты</span></a>
-  <div class="band-media">${img({ id: 'all-objects/poster', alt: '', pos: '50% 50%' }, { cls: 'band-img', sizes: BAND_SIZES, priority: isActive ? 'high' : 'low', low: !isActive, later: !isActive })}${ALL_VIDEO}</div>
-  <div class="band-spine" aria-hidden="true"><span class="spine-name">Все объекты</span><span class="spine-badge">Более 3&nbsp;000 проектов</span><span class="spine-lock"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span></div>
+  <div class="band-media skel">${img({ id: 'all-objects/poster', alt: '', pos: '50% 50%' }, { cls: 'band-img', sizes: BAND_SIZES, priority: isActive ? 'high' : 'low', low: !isActive, later: !isActive })}${ALL_VIDEO}</div>
+  <div class="band-spine" aria-hidden="true"><span class="spine-name">Все объекты</span><span class="spine-badge">Более 3000 проектов</span><span class="spine-lock"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span></div>
   <div class="band-open">
     <${isActive ? 'h1' : 'h2'} class="open-title" tabindex="-1">Все объекты</${isActive ? 'h1' : 'h2'}>
     <div class="all-lead"><span class="all-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="lk-shackle" d="M8 15V7.5a4 4 0 0 1 8 0V11"/><rect x="5.5" y="11" width="13" height="9.5" rx="2" fill="currentColor"/><path class="lk-hole" d="M12 14.4v2.6"/></svg></span><p class="all-text">Получите доступ ко всем доступным проектам Испании с актуальными ценами, планировками и условиями.</p></div>
@@ -132,7 +131,7 @@ function detail(p, active) {
   </div>
   <dl class="d-specs">${specs.map(([v, l]) => `<div${String(v).length > 7 ? ' class="is-long"' : ''}><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
   <div class="d-strip" tabindex="0" aria-label="Все изображения ${esc(p.name)}">
-    ${p.images.map(i => `<figure class="${i.tall ? 'is-tall' : ''}">${img(i, { sizes: i.tall ? '(min-width: 900px) 20vw, 40vw' : '(min-width: 900px) 60vw, 82vw', deferred: true })}<figcaption>${esc(i.caption)}${i.note ? ` · <strong>${esc(i.note)}</strong>` : ''}</figcaption></figure>`).join('')}
+    ${p.images.map(i => `<figure class="${i.tall ? 'is-tall' : ''}">${img(i, { cls: 'skel', sizes: i.tall ? '(min-width: 900px) 20vw, 40vw' : '(min-width: 900px) 60vw, 82vw', deferred: true })}<figcaption>${esc(i.caption)}${i.note ? ` · <strong>${esc(i.note)}</strong>` : ''}</figcaption></figure>`).join('')}
   </div>
   <div class="d-cols">
     <ul class="d-high">${p.highlights.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
