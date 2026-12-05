@@ -220,10 +220,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .drawer-x:hover, .drawer-x:focus-visible { color: #fff; }
 .drawer-x:focus, .drawer-x:focus-visible, .drawer-title:focus { outline: none; }
 /* Шапка окна: фото во всю ширину до описания, название поверх, снизу затемнение для читаемости. */
-.drawer-hero { position: relative; margin: 0 -32px; min-height: 310px; display: flex; align-items: flex-end; padding: 80px 32px 22px; isolation: isolate; }
+.drawer-hero { position: relative; margin: 0 -32px; min-height: 310px; display: flex; flex-direction: column; justify-content: flex-end; padding: 80px 32px 22px; margin-bottom: 8px; isolation: isolate; }
 .drawer-thumb { position: absolute; inset: 0; z-index: -1; background: var(--ink-2) center / cover no-repeat; }
-.drawer-thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,13,11,.35) 0%, rgba(12,13,11,0) 28%, rgba(12,13,11,.25) 55%, rgba(12,13,11,.92) 100%); }
+.drawer-thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,13,11,.35) 0%, rgba(12,13,11,0) 28%, rgba(12,13,11,.35) 50%, rgba(12,13,11,.95) 100%); }
 .drawer-hero .drawer-title { position: relative; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+.drawer-hero .drawer-what { position: relative; margin-top: 12px; color: rgba(240,236,226,.88); text-shadow: 0 1px 10px rgba(0,0,0,.5); }
+.drawer-what:empty { display: none; }
 .drawer-kind { margin: 0; font: 500 12px/1 var(--text); letter-spacing: .12em; text-transform: uppercase; color: var(--bone-2); }
 .drawer-title { margin: 0; padding-right: 52px; font: 700 48px/.9 var(--display); text-transform: uppercase; }
 .drawer-what { margin: 16px 0 0; color: var(--bone-2); font-size: 15px; }

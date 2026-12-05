@@ -222,8 +222,8 @@ ${mbar(p)}
     <div class="drawer-hero">
       <div class="drawer-thumb" aria-hidden="true"></div>
       <h2 class="drawer-title" id="lead-title" tabindex="-1" autofocus>—</h2>
+      <p class="drawer-what" id="lead-what"></p>
     </div>
-    <p class="drawer-what" id="lead-what"></p>
     ${QUIZ}
     <form class="lf" id="lead-form" novalidate>
       ${LEAD_FIELDS}
