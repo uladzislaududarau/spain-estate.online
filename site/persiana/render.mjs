@@ -110,9 +110,9 @@ function allBand(active) {
   <div class="band-spine" aria-hidden="true"><span class="spine-name">Все объекты</span><span class="spine-badge">Более 3000 проектов</span><span class="spine-lock"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span></div>
   <div class="band-open">
     <${isActive ? 'h1' : 'h2'} class="open-title" tabindex="-1">Все объекты</${isActive ? 'h1' : 'h2'}>
-    <div class="all-lead"><span class="all-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="lk-shackle" d="M8 15V7.5a4 4 0 0 1 8 0V11"/><rect x="5.5" y="11" width="13" height="9.5" rx="2" fill="currentColor"/><path class="lk-hole" d="M12 14.4v2.6"/></svg></span><p class="all-text">Получите доступ ко всем доступным проектам Испании с актуальными ценами, планировками и условиями.</p></div>
+    <div class="all-lead"><p class="all-text">Получите доступ ко всем доступным проектам Испании с актуальными ценами, планировками и условиями.</p></div>
     <ul class="all-tags"><li>Новостройки</li><li>Вторичная недвижимость</li><li>Объекты в ипотеку</li><li>Рассрочка от застройщика</li><li>Виллы</li><li>Апартаменты и пентхаусы</li><li>Бунгало и таунхаусы</li><li>С мебелью «под ключ»</li><li>Юридическая проверка объекта</li></ul>
-    <div class="open-actions"><button type="button" class="btn-bone" data-lead data-kind="all">Получить доступ ко всем объектам</button></div>
+    <div class="open-actions"><button type="button" class="btn-bone" data-lead data-kind="all"><span class="all-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="lk-shackle" d="M8 15V7.5a4 4 0 0 1 8 0V11"/><rect x="5.5" y="11" width="13" height="9.5" rx="2" fill="currentColor"/><path class="lk-hole" d="M12 14.4v2.6"/></svg></span>Получить доступ</button></div>
   </div>
 </article>`;
 }
@@ -172,7 +172,7 @@ function header(extra = '') {
   return `<a class="skip" href="#main">К содержанию</a>
 <header class="box">
   <a class="box-logo" href="/" aria-label="${BRAND}"><img src="/shared/logo-white.svg" alt="${BRAND}" width="236" height="52"></a>
-  <nav class="box-nav" aria-label="Навигация"><a href="/catalog" class="box-all">Все объекты</a>${extra}</nav>
+  <nav class="box-nav" aria-label="Навигация"><a href="/catalog" class="box-all">Все объекты<svg class="box-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>${extra}</nav>
 </header>`;
 }
 
@@ -202,7 +202,7 @@ function body(active) {
     <span class="dock-price">${p ? esc(priceLabel(p)) : ''}</span>
   </div>
   <nav class="box-nav" aria-label="Навигация">
-    <a href="/catalog" class="box-all" data-go="catalog">Все объекты</a>
+    <a href="/catalog" class="box-all" data-go="catalog">Все объекты<svg class="box-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
     <button type="button" class="dock-cta" data-lead data-dock tabindex="-1">Презентация</button>
   </nav>
 </header>
